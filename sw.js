@@ -1,4 +1,4 @@
-const cacheName='sakura-spring-hinata-5'
+const cacheName='sakura-spring-hinata-6'
 const files=['index.html','look1.webp','look2.webp']
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil((async()=>{
