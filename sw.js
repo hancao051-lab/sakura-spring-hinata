@@ -1,4 +1,4 @@
-const cacheName='sakura-spring-hinata-v321'
+const cacheName='sakura-spring-hinata-v322'
 const files=["index.html","look1.webp","look2.webp","look3.webp","look4.webp","look5.webp","place0.webp","place1.webp","place2.webp","place3.webp","kimono1.webp","kimono2.webp","kimono3.webp","kimono4.webp","kimono5.webp","kimono6.webp","kimono7.webp","kimono8.webp","ninja1.webp","ninja2.webp","ninja3.webp","ninja4.webp","ninja5.webp","ninja6.webp","ninja7.webp","ninja8.webp","dress1.webp","dress2.webp","dress3.webp","dress4.webp","dress5.webp","dress6.webp","dress7.webp","dress8.webp","cape1.webp","cape2.webp","cape3.webp","cape4.webp","cape5.webp","cape6.webp","cape7.webp","cape8.webp","yukata1.webp","yukata2.webp","yukata3.webp","yukata4.webp","yukata5.webp","yukata6.webp","yukata7.webp","yukata8.webp","knit1.webp","knit2.webp","knit3.webp","knit4.webp","knit5.webp","knit6.webp","knit7.webp","knit8.webp"]
 self.oninstall=e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
