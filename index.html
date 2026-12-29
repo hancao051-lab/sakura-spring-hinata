@@ -195,27 +195,33 @@ function brows(angry){
  browCache.set(key,parts)
  return parts
 }
-function eyelids(smile){
+// 从外眼角向内眼角绘制，按头部角度和远近眼宽度映射。
+const lidShapes={
+  smile: [15,'M-13 -9 Q-2 -1 14 -10 C46 -32 96 -29 131 4 C89 -16 58 -17 20 -1 Q0 7 -13 -9Z',
+    'M12 -5 Q3 -10 0 -20 Q9 -11 24 -9 M26 -10 Q16 -14 14 -23 Q23 -16 38 -13'],
+  soft: [20,'M-12 -10 Q0 -1 15 -6 C55 -19 93 -17 132 1 Q81 -10 25 3 Q2 8 -12 -10Z',
+    'M13 0 Q1 -6 -2 -17 Q9 -7 23 -4 M27 -3 Q16 -8 14 -17 Q23 -9 41 -7'],
+  rest: [13,'M-13 -15 C19 0 72 17 131 -3 C101 16 48 23 10 4 Q-6 -3 -13 -15Z',
+    'M19 5 Q3 -2 0 -17 Q11 -3 31 3 M34 9 Q18 3 15 -10 Q25 0 48 6']
+}
+function eyelids(){
  const [x,y,...pair]=lids[state.look]
- const lash=smile
-  ?'M-12 -13 C-3 -4 4 -7 15 -13 C45 -31 96 -26 129 8 C87 -19 50 -17 18 -4 Q-4 5 -12 -13Z'
-  :'M-12 -14 Q-3 -5 14 -2 C52 11 93 11 129 -4 C102 14 56 20 13 7 Q-5 2 -12 -14Z'
+ const [drop,lash,tips]=mood===2?lidShapes.smile:mood===9?lidShapes.soft:lidShapes.rest
  return `<g transform="translate(${x} ${y}) scale(.33333333)">${pair.map(([mask,u,v,a,s])=>`
  <path d="${mask}" fill="#f3d8ca" stroke="#f3d8ca" stroke-width="7" style="filter:blur(2px)"/>
  <g transform="translate(${u} ${v}) rotate(${a}) scale(${s} 1)">
- <ellipse cx="60" cy="-13" rx="61" ry="17" fill="#c78274" opacity=".13" filter="url(#soft)"/>
- <g style="filter:blur(1.05px)">
- <path d="${smile?'M12 -19 Q57 -55 117 -10 Q62 -46 12 -19':'M10 -19 Q58 -35 114 -17 Q59 -29 10 -19'}" fill="#9a665e" opacity=".52"/>
- <path d="${lash}" fill="#1b1220"/>
- <path transform="rotate(${smile?-27:0})" d="M18 4 Q3 -2 0 -19 Q7 -5 25 1 M32 7 Q19 3 15 -13 Q23 -2 39 4 M43 9 Q34 6 30 -6 Q37 3 50 7" fill="#1b1220"/>
- <path d="${smile?'M19 3 Q60 -21 108 2 Q65 -16 19 3':'M23 16 Q62 29 101 14 Q63 25 23 16'}" fill="#ab756c" opacity=".52"/>
+ <ellipse cx="86" cy="-37" rx="58" ry="22" fill="#f3d8ca" opacity=".55" filter="url(#soft)"/>
+ <ellipse cx="66" cy="-4" rx="61" ry="23" fill="#c78274" opacity=".1" filter="url(#soft)"/>
+ <g transform="translate(0 ${drop})" style="filter:blur(.72px)">
+ <path d="${lash}" fill="#b1716c" opacity=".28" transform="translate(0 4)"/>
+ <path d="${lash} ${tips}" fill="#1d1422"/>
  </g>
  </g>`).join('')}</g>`
 }
 function face(){
  const [l,r,m]=faces[state.look],closed=blink||[2,8,9].includes(mood)
  const blush=[0,.14,.32,.43,.66,.15,.36,.22,.1,.48][mood]
- const eyes=(mood===6||[2,9].includes(mood)?brows(mood===6):'')+(closed?eyelids(mood===2||mood===9):'')+[l,r].map(([x,y,a,s])=>{
+ const eyes=(mood===6||[2,9].includes(mood)?brows(mood===6):'')+(closed?eyelids():'')+[l,r].map(([x,y,a,s])=>{
    return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s} 1)">
    <ellipse cy="27" rx="32" ry="17" fill="url(#red)" opacity="${blush}"/>
    ${mood===7?'<ellipse cy="14" rx="4" ry="6" fill="#c2ecff" opacity=".88"/>':''}
