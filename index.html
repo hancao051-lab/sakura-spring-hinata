@@ -74,7 +74,6 @@ em{animation:pulse 1s alternate infinite}
 }
 #hero>canvas:first-child{mask-image:linear-gradient(black 94%,transparent)}
 #hero.showPose>canvas:first-child{opacity:0}
-@media(prefers-reduced-motion:no-preference){#hero canvas{transition:opacity .22s}}
 .controls select:disabled{opacity:.7}
 #weather{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 main[data-light="0"] #sky{filter:brightness(1.07) saturate(.85) sepia(.12)}
@@ -288,8 +287,8 @@ const lids=[
   ['M440 72 L451 61 469 65 473 55 495 64 502 61 Q599 93 592 166 L558 186 446 140Z',454,105,24,.95],
   ['M670 224 Q701 164 773 182 L802 197 798 205 814 213 810 230 783 267 740 276 671 237Z',793,240,23,-.80]],
  [160,100,
-  ['M92 119 L109 115 106 104 126 107 129 99 Q205 92 229 151 L209 174 124 178 95 143Z',104,141,-4,.86],
-  ['M332 151 Q359 90 439 97 L437 103 457 101 452 112 466 115 456 141 425 177 349 174Z',453,139,4,-.86]]
+  ['M92 119 L109 115 106 104 126 107 129 99 Q205 92 229 151 L216 185 115 189 95 151Z',104,141,-4,.86],
+  ['M326 151 Q359 90 439 97 L437 103 457 101 452 112 466 115 456 151 438 189 340 187Z',453,139,4,-.86]]
 ]
 for(const x of [158,146])lids.push([x,144,
  ['M123 110 L136 107 135 93 157 100 157 89 Q237 84 272 155 L249 181 149 181 126 143Z',139,140,-4,.9],
@@ -342,18 +341,37 @@ const lidShapes={
   rest: [13,'M-13 -15 C19 0 72 17 131 -3 C101 16 48 23 10 4 Q-6 -3 -13 -15Z',
     'M19 5 Q3 -2 0 -17 Q11 -3 31 3 M34 9 Q18 3 15 -10 Q25 0 48 6']
 }
+// 从各自脸颊取样，避开睫毛、鼻尖高光和发丝。
+const skinTones=new Map()
+function skinTone(i){
+ const key=state.look*3+i
+ if(skinTones.has(key))return skinTones.get(key)
+ const img=loadLook(state.look)
+ if(!img.naturalWidth)return 'transparent'
+ const [x,y,angle]=faces[state.look][i]
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=11
+ const ctx=canvas.getContext('2d')
+ const r=angle*Math.PI/180,dy=i===2?-12:22
+ ctx.drawImage(img,Math.round(x-dy*Math.sin(r))-5,Math.round(y+dy*Math.cos(r))-5,11,11,0,0,11,11)
+ const pixels=ctx.getImageData(0,0,11,11).data
+ const channels=[0,1,2].map(c=>pixels.filter((_,j)=>j%4===c).sort()[60])
+ const color='rgb('+channels.join(',')+')'
+ skinTones.set(key,color)
+ return color
+}
 function eyelids(){
  const [x,y,...pair]=lids[state.look]
  const [drop,lash,tips]=({2:lidShapes.smile,8:lidShapes.sleepy,9:lidShapes.soft,10:lidShapes.smile,12:lidShapes.soft})[mood]||lidShapes.rest
  if(mood===10&&!blink)pair.pop()
- return `<g transform="translate(${x} ${y}) scale(.33333333)">${pair.map(([mask,u,v,a,s])=>`
- <path d="${mask}" fill="#f3d8ca" stroke="#f3d8ca" stroke-width="7" style="filter:blur(2px)"/>
+ return `<g transform="translate(${x} ${y}) scale(.33333333)">${pair.map(([mask,u,v,a,s],i)=>`
+ <path d="${mask}" fill="${skinTone(i)}" stroke="${skinTone(i)}" stroke-width="9" stroke-linejoin="round" style="filter:blur(3px)"/>
  <g transform="translate(${u} ${v}) rotate(${a}) scale(${s} 1)">
- <ellipse cx="86" cy="-37" rx="58" ry="22" fill="#f3d8ca" opacity=".55" filter="url(#soft)"/>
- <ellipse cx="66" cy="-4" rx="61" ry="23" fill="#c78274" opacity=".1" filter="url(#soft)"/>
- <g transform="translate(0 ${drop})" style="filter:blur(.72px)">
- <path d="${lash}" fill="#b1716c" opacity=".28" transform="translate(0 4)"/>
- <path d="${lash} ${tips}" fill="#1d1422"/>
+ <g transform="translate(0 ${drop}) scale(1 .88)">
+ <path d="${lash}" fill="#a2595b" opacity=".32" transform="translate(0 -7) scale(1 1.55)" filter="url(#soft)"/>
+ <path d="${lash}" fill="#845b56" opacity=".34" transform="translate(0 -18) scale(1 .68)"/>
+ <path d="${lash}" fill="#34212a"/>
+ <path d="${tips}" fill="#30212b" opacity=".92"/>
  </g>
  </g>`).join('')}</g>`
 }
@@ -379,7 +397,7 @@ function face(){
  ]
  const open=typing&&$('#words').textContent.length%4<2
  const mouth=eyes+`<g transform="translate(${m[0]} ${m[1]}) rotate(${m[2]})">
- <ellipse rx="25" ry="6" fill="#f4dacb" stroke="#f4dacb" stroke-width="4" style="filter:blur(1.4px)"/>
+ <ellipse rx="25" ry="6" fill="${skinTone(2)}" stroke="${skinTone(2)}" stroke-width="4" style="filter:blur(1.4px)"/>
  <path transform="scale(${m[3]} 1)" d="${open?'M-10 -1 Q0 -3 10 -1 Q0 11 -10 -1Z':paths[mood]}" fill="${open||[2,5].includes(mood)?'#ba6468':'none'}" stroke="#794644" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g>`
  renderFace(!open&&mood===1?eyes:mouth)
 }
@@ -397,7 +415,12 @@ function say(t,n=1,poseLine=false){
  reset=setTimeout(()=>{clearPose();showMood(1)},poseLine?8500:4500)
 }
 function blinkLoop(){
- setTimeout(()=>{if(!photo&&!dialog.open){blink=true;face();setTimeout(()=>{blink=false;face()},145)}blinkLoop()},3100+Math.random()*2900)
+ setTimeout(()=>{
+  if(!activePose&&!photo&&!dialog.open&&![2,8,9,10,12].includes(mood)){
+   blink=true;face();setTimeout(()=>{blink=false;face()},145)
+  }
+  blinkLoop()
+ },3100+Math.random()*2900)
 }
 function pick(k,arr){
  let i=Math.floor(Math.random()*arr.length)
@@ -524,7 +547,7 @@ $('#sound').onclick=()=>{
  state.muted=!state.muted;sound();save()
 }
 $('#more').onclick=()=>{
- panel('樱落时分 · V3.2')
+ panel('樱落时分 · V3.2.1')
  button('动作互动指南',poseGuide)
  button('本机记忆与聊天记录',memoryPanel)
  button('互动指南与好感度',affinity)
@@ -604,7 +627,12 @@ function loadPose(id){
  if(!loadedPoses.has(id)){
   const img=new Image()
   img.src=poseFiles[id-1]
-  loadedPoses.set(id,img.decode().then(()=>img).catch(err=>{loadedPoses.delete(id);throw err}))
+  const decoded=img.decode().then(()=>img).catch(err=>{
+   if(loadedPoses.get(id)===decoded)loadedPoses.delete(id)
+   throw err
+  })
+  loadedPoses.set(id,decoded)
+  if(loadedPoses.size>8)loadedPoses.delete(loadedPoses.keys().next().value)
  }
  return loadedPoses.get(id)
 }
@@ -627,13 +655,9 @@ async function setPose(id,ready){
  try{
   const image=await loadPose(id)
   if(request!==poseRequest||state.look!==look||photo)return
-  if(motion&&activePose&&id!==activePose){
-   const old=poseLayer.cloneNode()
-   old.getContext('2d').drawImage(poseLayer,0,0);hero.append(old)
-   old.animate([{opacity:1},{opacity:0}],{duration:220}).finished.then(()=>old.remove())
-  }
   poseLayer.classList.toggle('wide',!look&&id===8)
-  ink.clearRect(0,0,627,627);ink.drawImage(image,0,0,627,627)
+  poseLayer.width=image.naturalWidth;poseLayer.height=image.naturalHeight
+  ink.drawImage(image,0,0)
   activePose=id;hero.classList.add('showPose');poseLayer.style.opacity=1
   ready()
  }catch{
@@ -647,7 +671,7 @@ function poseZone(pos){
  const {hands,prop,eyes:[lx,ly,rx,ry]}=poseInfo(activePose)
  if(prop&&Math.hypot(x*130/627-prop[0],y*130/627-prop[1])<16)return prop[2]
  if(hands.some(([u,v,r])=>Math.hypot(x-u,y-v)<r))return 'hand'
- if(ink.getImageData(Math.floor(x),Math.floor(y),1,1).data[3]<25)return 'sky'
+ if(ink.getImageData(Math.floor(x*poseLayer.width/627),Math.floor(y*poseLayer.height/627),1,1).data[3]<25)return 'sky'
  if(Math.hypot(x-lx,y-ly)<16||Math.hypot(x-rx,y-ry)<16)return 'eyes'
  if(x>lx-20&&x<rx+20&&y>ly-7&&y<ry+62)return 'cheek'
  if(y<ly-60)return 'head'
@@ -862,7 +886,7 @@ function paint(now){
  screen.restore()
 }
 function loop(now){
- if(!document.hidden&&!dialog.open&&now-painted>45){painted=now;paint(now)}
+ if(!activePose&&!document.hidden&&!dialog.open&&now-painted>45){painted=now;paint(now)}
  requestAnimationFrame(loop)
 }
 function resizeHero(value){
