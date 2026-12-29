@@ -1,11 +1,11 @@
-const cacheName='sakura-spring-hinata-3'
+const cacheName='sakura-spring-hinata-4'
 const files=['index.html','look1.webp','look2.webp']
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)).then(()=>self.skipWaiting()))
+self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil((async()=>{
- const upgrading=await caches.has('sakura-2')
+ const stale=(await caches.keys()).filter(key=>key==='sakura-2'||(key.startsWith('sakura-spring-hinata-')&&key!==cacheName))
  await self.clients.claim()
- if(upgrading){
-  await caches.delete('sakura-2')
+ if(stale.length){
+  await Promise.all(stale.map(key=>caches.delete(key)))
   for(const tab of await self.clients.matchAll({type:'window'})){
    if(tab.url.startsWith(self.registration.scope))await tab.navigate(tab.url)
   }
