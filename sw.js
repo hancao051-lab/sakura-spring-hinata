@@ -1,5 +1,5 @@
-const cacheName='sakura-spring-hinata-7'
-const files=['index.html','look1.webp','look2.webp','look3.webp']
+const cacheName='sakura-spring-hinata-v20'
+const files=['index.html','look1.webp','look2.webp','look3.webp','place0.webp','place1.webp','place2.webp','place3.webp']
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil((async()=>{
  const stale=(await caches.keys()).filter(key=>key==='sakura-2'||(key.startsWith('sakura-spring-hinata-')&&key!==cacheName))
@@ -7,7 +7,8 @@ self.onactivate=e=>e.waitUntil((async()=>{
  if(stale.length){
   await Promise.all(stale.map(key=>caches.delete(key)))
   for(const tab of await self.clients.matchAll({type:'window'})){
-   if(tab.url.startsWith(self.registration.scope))await tab.navigate(tab.url)
+   // 新导航需要等 activate 完成，不能在这里等待页面加载。
+   if(tab.url.startsWith(self.registration.scope))tab.navigate(tab.url).catch(()=>{})
   }
  }
 })())
