@@ -1,5 +1,5 @@
-const cacheName='sakura-spring-hinata-v20'
-const files=['index.html','look1.webp','look2.webp','look3.webp','place0.webp','place1.webp','place2.webp','place3.webp']
+const cacheName='sakura-spring-hinata-v25'
+const files=['index.html','look1.webp','look2.webp','look3.webp','look4.webp','look5.webp','place0.webp','place1.webp','place2.webp','place3.webp']
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil((async()=>{
  const stale=(await caches.keys()).filter(key=>key==='sakura-2'||(key.startsWith('sakura-spring-hinata-')&&key!==cacheName))
