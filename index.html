@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="color-scheme" content="only light"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>樱落时分 · 日向雏田</title>
 <div id="loading" style="position:fixed;inset:0;z-index:99;display:grid;place-content:center;text-align:center;background:linear-gradient(155deg,#fff2f5,#e7dff9);color:#834767;font:22px serif;letter-spacing:.16em">❀　樱落时分<div style="font:14px sans-serif;margin:20px">正在加载樱花林…</div></div>
-<meta name="sakura-release" content="499cf1b53b07df48">
+<meta name="sakura-release" content="7141bcf5eb1c24d7">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#292035;color:#503956;font-family:system-ui;user-select:none}
 main{height:100vh;height:100dvh;max-width:620px;overflow:hidden;margin:auto;position:relative;isolation:isolate;--bottom:max(8px,env(safe-area-inset-bottom))}
@@ -258,6 +258,17 @@ dialog.saveTransfer{width:min(420px,92vw);max-height:88dvh;overscroll-behavior:c
 #choices button{padding:14px 12px;line-height:1.5;color:white;background:linear-gradient(115deg,#593855ed,#755377ed);border:1px solid #ffe4dc;border-radius:25px 6px;box-shadow:0 5px 16px #36243f42}
 #choices button:hover{background:#a65479}
 #reader.silent :is(.folio,#choices,#line,.readTools),#reader.decision .arrow{display:none}
+#titleSound{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;z-index:2;background:#fff9f1e6;border:1px solid white;color:#643d60;box-shadow:0 3px 16px #33183722}
+#titleSound,#storySound{width:42px;height:42px;flex:none;padding:0;border-radius:50%;font:22px Georgia}
+#storySound{margin-left:auto}
+#chapter{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#novelMenu{flex:none}
+#titleSound.muted,#storySound.muted,#sound.muted{text-decoration:line-through}
+#paper .mixRow{display:grid;grid-template-columns:4em 1fr 3em;align-items:center;gap:10px;text-align:left;padding:9px 0}
+.mixRow input{width:100%;min-width:0;accent-color:#935778;height:28px}
+.mixRow output{text-align:right;font-variant-numeric:tabular-nums}
+#paper.mixPanel p{font-size:14px}
+#paper .mixStatus{text-align:center;letter-spacing:.05em}
 #reader.decision #line{min-height:0}
 #reader.decision #choices{bottom:calc(var(--line-h,125px) + max(10px,env(safe-area-inset-bottom)) + 97px)}
 #toast{position:fixed;top:max(70px,12dvh);left:50%;transform:translateX(-50%);padding:9px 16px;z-index:30;width:max-content;max-width:90%;pointer-events:none}
@@ -336,6 +347,7 @@ dialog .gestureList button{width:auto;min-width:4em;font-size:13px;margin:0;padd
 }
 </style>
 <div id="foyer">
+ <button id="titleSound" aria-label="声音设置">♪</button>
  <div id="petalField" aria-hidden="true"></div>
  <div class="front">
   <div class="mast"><span>SAKURA　MEMORIES</span><h1>樱落时分</h1><small>与 你 走 过 的 四 季</small></div>
@@ -345,12 +357,12 @@ dialog .gestureList button{width:auto;min-width:4em;font-size:13px;margin:0;padd
   </nav>
   <div class="subnav"><button id="album">回忆手册</button><button id="transfer">存档管理</button><button id="settings">设置</button></div>
  </div>
- <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V4.8</div>
+ <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V4.9</div>
 </div>
 <div id="reader" hidden>
  <div id="vista"></div><img id="actor" alt=""><img id="still" hidden alt="">
  <button id="advance" aria-label="继续阅读"></button>
- <div class="folio"><span id="chapter"></span><button id="novelMenu">菜单</button></div>
+ <div class="folio"><span id="chapter"></span><button id="storySound" aria-label="声音设置">♪</button><button id="novelMenu">菜单</button></div>
  <div id="choices"></div>
  <button id="line"><strong id="who"></strong><span id="sentence"></span><span class="arrow">◇</span></button>
  <div class="readTools"><button id="recap">回顾</button><button id="autoplay">自动</button><button id="fast">快进</button><button id="slots">存读档</button><button id="clearUI">隐藏</button></div>
@@ -379,7 +391,7 @@ dialog .gestureList button{width:auto;min-width:4em;font-size:13px;margin:0;padd
  <div id="ideas"></div>
  <form id="sendLine"><input id="draft" maxlength="120" autocomplete="off" aria-label="对雏田说" placeholder="试试「叫我小夏」" enterkeyhint="send"><button>发送</button></form>
 </div>
-<dialog></dialog><audio loop preload="none" src=""></audio></main>
+<dialog></dialog><audio loop preload="none"></audio></main>
 <dialog id="paper"></dialog>
 <script>const costumes=["./look0.webp?v=a1b2ad9fae115581","./look1.webp?v=50609b5e7e588221","./look2.webp?v=3cde8b7c842dea72","./look3.webp?v=462f4deceda053c9","./look4.webp?v=6ca4b0e6fe0a0011","./look5.webp?v=95027da7c847faf8","./look6.webp?v=fa5cd59515c99ebf"],placeImages=["./place0.webp?v=3c126bf47f24560a","./place1.webp?v=22ffd4d46acca495","./place2.webp?v=76da0a2f9f516807","./place3.webp?v=31c071fc6acadfb3","./place4.webp?v=9dc944f5acd60414","./place5.webp?v=39b2157a21de6818"],poseFiles=["./kimono1.webp?v=2efa02098e7e36f2","./kimono2.webp?v=afefedc59ac8e209","./kimono3.webp?v=8390e90639fa1dce","./kimono4.webp?v=f3a42b732b05633e","./kimono5.webp?v=b896fceaf9fecd8a","./kimono6.webp?v=0119b8bd60e5fbeb","./kimono7.webp?v=f35dbed8782b47a7","./kimono8.webp?v=7279c1179208a9b3","./ninja1.webp?v=fc103beea30fcea3","./ninja2.webp?v=92aae8ef162e4f69","./ninja3.webp?v=7fbc9f5994ab4601","./ninja4.webp?v=841b23c40671424c","./ninja5.webp?v=ba156c8c50e0bb64","./ninja6.webp?v=6f829913fdf6ef15","./ninja7.webp?v=7d63eeab0cc3e789","./ninja8.webp?v=ea9b7bd65348c92c","./dress1.webp?v=82bd1e0e195570ec","./dress2.webp?v=a4d96a4be6351a43","./dress3.webp?v=c96ac852845ef941","./dress4.webp?v=fcf0106aec9f5abf","./dress5.webp?v=0467c9d8ba22e0e9","./dress6.webp?v=87026ceed8c22c60","./dress7.webp?v=d91119077d83e25c","./dress8.webp?v=37a267a4a0f18974","./cape1.webp?v=b9772803cd37606e","./cape2.webp?v=46c1909361c4d23e","./cape3.webp?v=79e7710f1ccf98c7","./cape4.webp?v=3fbc2d267e92bf1c","./cape5.webp?v=7860df0caf9d1ca0","./cape6.webp?v=a74865935e47b282","./cape7.webp?v=efe715942bb4696c","./cape8.webp?v=94220b277ff295e3","./yukata1.webp?v=85651ac6be95e69a","./yukata2.webp?v=d276806d2de00412","./yukata3.webp?v=0b7f6ec7aba84014","./yukata4.webp?v=3806488d85d49270","./yukata5.webp?v=a3aa6e7df380ace2","./yukata6.webp?v=7c165bf7df213d8f","./yukata7.webp?v=f377a33f1d7593e5","./yukata8.webp?v=1cfc386a94dcd8cb","./knit1.webp?v=3f1252c8900903d1","./knit2.webp?v=0fb43789d7dd8283","./knit3.webp?v=91b006f2331ac8e0","./knit4.webp?v=512f37824edadf8e","./knit5.webp?v=1056c7e62b70c603","./knit6.webp?v=15b006c5f5ded6d6","./knit7.webp?v=e8d15197f61191ec","./knit8.webp?v=279390c15bc0e35f","./wedding1.webp?v=4fccfe551af81715","./wedding2.webp?v=155e464d79a49893","./wedding3.webp?v=d54f3c9bbcaa3f87","./wedding4.webp?v=a3ce012327da88b8","./wedding5.webp?v=5f65757a05cfed67","./wedding6.webp?v=bfc7f874153b4f88","./wedding7.webp?v=acbe2d385e3ec69a","./wedding8.webp?v=8501efcc6d95aae8"],photos=["./cg0.webp?v=c159c2716cfeb271","./cg1.webp?v=6fd5d210ae2444c2","./cg2.webp?v=cb7fb713dc77e8f4","./cg3.webp?v=117bc1dfed67ae29","./cg4.webp?v=1768a3da3d07bed7","./cg5.webp?v=bdc6b0e1f2d4f594","./cg6.webp?v=c8ae7430a5c4a685"],cover="./cover.webp?v=10e4f2a8844f3c97",momentFiles=["./petals.webp?v=e1eab14e9fc6a236","./tea.webp?v=c125fcc47bec91c4","./tide.webp?v=476449db6db7433e","./lantern.webp?v=28b154403543bb8b","./nap.webp?v=5b3428dd23332083","./shelter.webp?v=ff6ce753bb02efb7","./promise.webp?v=0c7f25167c03e0c4","./breakfast.webp?v=3ff2ca95feb02e9b"]
 const intro=['啊……你来了。','我刚才在数，这一枝上还剩多少花苞。','数到第七朵的时候，就听见了你的脚步声。','嗯，我听得出来的。','要不要……一起走到小路那头？']
@@ -3298,29 +3310,9 @@ $('#wear').onclick=wardrobe
 $('#hide').onclick=()=>main.classList.add('clean')
 document.addEventListener('click',e=>{if(main.classList.contains('clean')){e.stopPropagation();main.classList.remove('clean')}},true)
 document.onkeydown=e=>{if(e.key==='Escape')main.classList.remove('clean')}
-function sound(){
- audio.volume=state.volume
- $('#sound').textContent=state.muted?'♪̸':'♫'
- if(state.muted)audio.pause()
- else audio.play().catch(()=>{$('#sound').textContent='♪̸';state.muted=true})
-}
-function chooseMusic(){
- const input=document.createElement('input')
- input.type='file';input.accept='audio/*'
- input.onchange=()=>{
-   if(!input.files.length)return
-   if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
-   audio.src=URL.createObjectURL(input.files[0]);state.muted=false;sound()
- }
- input.click()
-}
-$('#sound').onclick=()=>{
- if(!audio.getAttribute('src'))return chooseMusic()
- state.muted=!state.muted;sound();save()
-}
 $('#more').onclick=()=>{
  if(busy)return
- panel('樱落时刻 · V4.8')
+ panel('樱落时刻 · V4.9')
  button('返回标题',goTitle)
  button('回忆手册',openAlbum)
  button('存档管理',openBackup)
@@ -3328,9 +3320,8 @@ $('#more').onclick=()=>{
  button('本机记忆与聊天记录',memoryPanel)
  button('互动指南与好感度',affinity)
  button('恢复人物大小',()=>resizeHero(1))
- dialog.insertAdjacentHTML('beforeend','<p>轻触人物的头发、眼睛、脸颊、肩膀、手或衣服。连续轻点脸颊，看看她的反应。轻触对话框继续，隐藏后轻触任意处恢复。</p><label>音乐音量　<input type="range" min="0" max="1" step=".05"></label>')
- const input=dialog.querySelector('input');input.value=state.volume;input.oninput=()=>{state.volume=+input.value;state.muted=!state.volume;sound();save()}
- button('选择本地音乐',chooseMusic)
+ button('声音设置',()=>soundtrack.panel())
+ note('轻触人物的头发、眼睛、脸颊、肩膀、手或衣服。连续轻点脸颊，看看她的反应。轻触对话框继续，隐藏后轻触任意处恢复。')
  if(location.protocol.startsWith('http'))dialog.insertAdjacentHTML('beforeend','<a href="'+(location.protocol==='https:'?'./offline.html':'/download')+'" download="樱落时分.html">保存离线版</a>')
  if(state.outingAnswers[state.place])button('重温这里的闲谈',()=>{
   state.outingAnswers[state.place]='';save();branch()
@@ -3651,6 +3642,7 @@ function period(hour=new Date().getHours()){
 function clockLight(){
  const i=state.light==='auto'?period():Number(state.light)
  main.dataset.light=i
+ soundtrack.scene()
  $('#day').title=places[state.place]+' · '+periods[i]
 }
 const sky=$('#sky'),weather=$('#weather'),originalSky=getComputedStyle(sky).backgroundImage
@@ -3849,7 +3841,6 @@ function release(e){
 for(const event of ['pointerup','pointercancel','lostpointercapture'])main.addEventListener(event,release)
 main.onpointerleave=()=>{aim=0}
 hero.oncontextmenu=()=>false
-if(!audio.getAttribute('src'))state.muted=true
 function checkDate(){
  const today=new Date().toDateString()
  if(state.day!==today){state.day=today;earn(10,true)}
@@ -3866,7 +3857,7 @@ function enterDaily(){
  blink=false;flush=0
  cancelPress();fingers.clear();pinch=null
  screen.clearRect(0,0,512,1024);surface.clearRect(0,0,512,1024)
- resizeHero(state.zoom);applyPlace();dress(state.look);sound();checkDate()
+ resizeHero(state.zoom);applyPlace();dress(state.look);checkDate()
  say(dailyGreeting(),11)
  if(!calendarEvents())welcomePose()
  if(motion&&!dailyStarted)blinkLoop()
@@ -4185,6 +4176,7 @@ function studio(){
  action(row,'退出',()=>dialog.close())
  action(row,'居中',()=>{x=.5;y=.55;zoom=1;scale.value=100;compose()})
  const output=action(row,'出片',()=>{
+  soundtrack.effect('snap')
   const image=new Image()
   image.src=preview.toDataURL('image/png');image.className='print';image.alt='樱落时分 1080 × 1920'
   const link=document.createElement('a');link.href=image.src;link.download='樱落时分-'+Date.now()+'.png';link.textContent='保存 PNG'
@@ -4467,6 +4459,7 @@ function openBackup(){
   requireValid(integer(d.points)&&integer(d.petals)&&integer(d.look,outfits.length-1)&&integer(d.place,places.length-1))
   requireValid(integer(d.visits)&&integer(d.pats)&&typeof d.muted==='boolean')
   requireValid(Number.isFinite(d.volume)&&d.volume>=0&&d.volume<=1)
+  for(const k of ['ambient','effects'])if(k in d)requireValid(Number.isFinite(d[k])&&d[k]>=0&&d[k]<=1)
   requireValid(Number.isFinite(d.zoom)&&d.zoom>=.78&&d.zoom<=1.28)
   requireValid(d.light==='auto'||integer(d.light,3))
   requireValid(list(d.gifts,gifts.length,i=>integer(i,gifts.length-1))&&list(d.secrets,secrets.length,i=>integer(i,secrets.length-1)))
@@ -4474,7 +4467,7 @@ function openBackup(){
   for(const key of ['day','rewardDay','drawDay'])if(key in d)requireValid(string(d[key],32))
   if('outingAnswers' in d)requireValid(Array.isArray(d.outingAnswers)&&d.outingAnswers.length===outings.length&&d.outingAnswers.every((v,i)=>string(v,outings[i].length)&&/^[01]*$/.test(v)))
   const keys=['points','petals','look','place','visits','pats','muted','volume','zoom','light','gifts','secrets','draw','day','rewardDay','drawDay','outingAnswers']
-  return Object.fromEntries(keys.filter(k=>k in d).map(k=>[k,d[k]]))
+  return Object.fromEntries([...keys,'ambient','effects'].filter(k=>k in d).map(k=>[k,d[k]]))
  }
  function checkChat({name,likes,notes,keep,history}){
   requireValid(string(name,12)&&typeof keep==='boolean')
@@ -5022,7 +5015,7 @@ function goTitle(){
  stopReading();paper.close();dialog.close();clearTimeout(reset);clearInterval(typing);typing=0
  if(!chatBox.hidden)leaveChat()
  cancelPress();clearPose();main.hidden=true;reader.hidden=true;foyer.hidden=false
- $('#toast').hidden=true;updateCover()
+ $('#toast').hidden=true;updateCover();soundtrack.scene()
 }
 function dailyMode(){
  goTitle();foyer.hidden=true;main.hidden=false;enterDaily()
@@ -5145,6 +5138,7 @@ function pickId(r,choice,index){
  return r.phase==='fork'?'route.'+r.k+'.'+choice[1]:pageId(r)+'-'+index
 }
 function chooseVN(choice,index){
+ soundtrack.effect('click')
  const r=runVN,[t,target,score,n]=choice
  const {k,key,i,phase,love,trust,heart}=r
  r.forks.push({k,key,i,phase,love,trust,heart,choice:index,at:r.history.length,depth:r.path.length})
@@ -5171,6 +5165,7 @@ function advanceVN(){
  if(reader.classList.contains('silent')){reader.classList.remove('silent');return}
  if(choices.children.length)return
  const r=runVN,node=pageNode(r)
+ if(!modeVN)soundtrack.effect('paper')
  keepLine()
  if(r.i+1<node.lines.length){r.i++;paintVN();return}
  const item=keepsakeId(r)
@@ -5191,6 +5186,7 @@ function advanceVN(){
 }
 function paintVN(){
  const r=runVN,ep=episodes[r.k],node=pageNode(r)
+ soundtrack.scene()
  const [speaker,line]=lineText(r),pose=storyImage(r)
  const {look,place}=appearance(r)
  const rewards=[]
@@ -5206,6 +5202,7 @@ function paintVN(){
  const art=pic?still:actor,src=storyArt(look,pose)
  const vista=$('#vista'),scene=event?pose:pic?'photo'+r.k:String(place)
  if(vista.dataset.scene!==scene){
+  if(pic&&!collection.read.includes(pageId(r)))soundtrack.effect(pose==='cg'?'snap':'chime')
   vista.dataset.scene=scene
   vista.style.backgroundImage=pic?'url("'+src+'")':bgFor(place)
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&modeVN!=='fast')vista.animate([{opacity:.38},{opacity:1}],{duration:380})
@@ -5315,13 +5312,12 @@ function photoPage(k){
 }
 $('#daily').onclick=dailyMode;$('#novel').onclick=storyMenu;$('#album').onclick=openAlbum;$('#transfer').onclick=openBackup
 $('#settings').onclick=()=>{
- sheet('樱落时分 · V4.8')
+ sheet('樱落时分 · V4.9')
  readingSpeed()
  put(paper,'p','在「樱之物语」中遇见服装、场景和动作，再到「樱落时刻」自由组合。回溯或重玩可重新选择，在回忆手册查看特别照片线索。')
  put(paper,'p','旧版的好感度、聊天记忆和个人相册都会保留。换设备前请先导出存档。')
  updateSettings()
- vnButton('选择本地音乐',chooseMusic)
- vnButton('暂停音乐',()=>{audio.pause();state.muted=true;save();paper.close()})
+ vnButton('声音设置',()=>soundtrack.panel(()=>$('#settings').click()))
  if(location.protocol!=='file:'){
   const link=put(paper,'a','保存单文件离线版');link.href='./offline.html';link.download='樱落时分.html'
  }
@@ -5352,6 +5348,176 @@ for(let i=0;i<16;i++){
  petalEl.style.cssText='left:'+Math.random()*95+'%;animation-duration:'+(9+Math.random()*7)+'s;animation-delay:-'+Math.random()*14+'s'
 }
 updateCover()
+
+const soundFiles={"bloom":"./bloom.mp3?v=88f840dd91f586ed","sun":"./sun.mp3?v=c10fbe98f9432124","letter":"./letter.mp3?v=6b8b36b7fb0d2074","vow":"./vow.mp3?v=1a01f73170cff837","grove":"./grove.mp3?v=5abbe4fe52a0cc30","rain":"./rain.mp3?v=5277faec8fa3932f","surf":"./surf.mp3?v=c3a9727a6feec765","night":"./night.mp3?v=7635a2dff3c68fee","click":"./click.mp3?v=d4308a87721a1856","chime":"./chime.mp3?v=c6dc1a703d36a885","paper":"./paper.mp3?v=1f15dfebf6ed9dc2","snap":"./snap.mp3?v=7934c518f4c0d6f8"}
+// 首次手势才启动音频。配乐与环境声独立淡入淡出，音效从不阻塞剧情。
+const soundtrack=(()=>{
+ const songs=['bloom','bloom','sun','sun','letter','letter','vow']
+ const beds=['grove','grove','surf','night','rain','grove','grove']
+ const names={bloom:'樱落时分',sun:'海风来信',letter:'等雨停',vow:'往后的春天',grove:'林间微风',surf:'岸边潮声',rain:'廊下听雨',night:'夏夜虫鸣'}
+ const settings={volume:'配乐',ambient:'环境声',effects:'操作音'}
+ const level=key=>state[key]*(key==='ambient'?.52:1)
+ state.ambient??=.26;state.effects??=.38
+ const cache=new Map(),tracks={},gains={}
+ let ctx,master,local='',customNode,problem='',lastEffect=-Infinity
+ function locationMix(){
+  const vn=!reader.hidden&&runVN
+  const place=vn?appearance(vn).place:main.hidden?0:state.place
+  const bed=!main.hidden&&main.dataset.light==='3'&&[0,1,5].includes(place)?'night':beds[place]
+  const song=vn&&vn.k===6?'vow':vn&&['ending0','ending1','ending5'].includes(vn.key)?'letter':songs[place]
+  return {volume:local||song,ambient:bed}
+ }
+ function sync(){
+  for(const el of [$('#sound'),$('#titleSound'),$('#storySound')]){
+   el.textContent=state.muted?'♪':'♫'
+   el.setAttribute('aria-label',state.muted?'声音设置，已静音':'声音设置，已开启')
+   el.classList.toggle('muted',state.muted)
+  }
+  const panel=$('#mixStatus')
+  if(panel){
+   const mix=locationMix()
+   panel.textContent=problem||(state.muted?'当前静音，音量设置会保留。':(local?'本地音乐':names[mix.volume])+'　·　'+names[mix.ambient])
+   $('#toggleMix').textContent=state.muted?'开启声音':'全部静音'
+   $('#restoreScore').hidden=!local
+  }
+ }
+ function init(){
+  if(ctx)return true
+  try{
+   const Context=window.AudioContext||window.webkitAudioContext
+   ctx=new Context()
+   master=ctx.createGain();master.connect(ctx.destination)
+   for(const key of Object.keys(settings)){
+    gains[key]=ctx.createGain();gains[key].connect(master)
+   }
+   master.gain.value=0
+   return true
+  }catch{problem='浏览器无法启动声音，仍可静音游玩。';state.muted=true;sync();return false}
+ }
+ function decode(id){
+  if(cache.has(id))return cache.get(id)
+  const promise=(async()=>{
+   const res=await fetch(soundFiles[id])
+   if(!res.ok)throw Error('sound')
+   const data=await ctx.decodeAudioData(await res.arrayBuffer())
+   if(cache.size>8)for(const key of cache.keys()){
+    if(cache.size<=8)break
+    if(!['paper','click','snap','chime',id,...Object.values(locationMix())].includes(key))cache.delete(key)
+   }
+   return data
+  })().catch(err=>{cache.delete(id);throw err})
+  cache.set(id,promise);return promise
+ }
+ function setGain(param,value,time=.025){
+  param.cancelScheduledValues(ctx.currentTime)
+  param.setTargetAtTime(value,ctx.currentTime,time)
+ }
+ function change(key,id){
+  const old=tracks[key]
+  if(old?.id===id)return
+  const slot=tracks[key]={id}
+  if(old?.node){
+   setGain(old.fade.gain,0,.19)
+   old.node.stop(ctx.currentTime+1.3)
+  }
+  if(id===local)return
+  decode(id).then(buffer=>{
+   if(tracks[key]!==slot)return
+   const node=slot.node=ctx.createBufferSource(),fade=slot.fade=ctx.createGain()
+   node.buffer=buffer;node.loop=true;node.connect(fade);fade.connect(gains[key])
+   fade.gain.value=0;setGain(fade.gain,1,.23);node.start()
+   node.onended=()=>{node.disconnect();fade.disconnect()}
+  }).catch(()=>{
+   if(tracks[key]!==slot)return
+   problem='部分声音尚未就绪，联网后可在设置里补齐。';sync()
+  })
+ }
+ function scene(){
+  if(!ctx||state.muted||document.hidden)return
+  for(const [key,id] of Object.entries(locationMix()))change(key,id)
+ }
+ function apply(){
+  sync()
+  if(state.muted||document.hidden){
+   audio.pause()
+   if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.value=0;ctx.suspend().catch(()=>{})}
+   return
+  }
+  if(!init())return
+  if(ctx.state!=='running')ctx.resume().catch(()=>{problem='请点一下页面恢复声音。';sync()})
+  for(const key of Object.keys(settings))setGain(gains[key].gain,level(key))
+  setGain(master.gain,.83)
+  scene()
+  if(local&&audio.paused)audio.play().catch(()=>{if(local&&!document.hidden&&!state.muted){problem='本地音乐播放失败，请换一个文件。';sync()}})
+ }
+ function effect(id){
+  if(!ctx||state.muted||document.hidden||!state.effects||modeVN==='fast')return
+  const start=performance.now()
+  if(id==='click'&&start-lastEffect<100)return
+  lastEffect=start
+  decode(id).then(buffer=>{
+   if(state.muted||document.hidden||performance.now()-start>450||modeVN==='fast')return
+   const node=ctx.createBufferSource();node.buffer=buffer;node.connect(gains.effects)
+   node.onended=()=>node.disconnect();node.start()
+  }).catch(()=>{})
+ }
+ function restore(){
+  audio.pause();audio.removeAttribute('src')
+  if(local)URL.revokeObjectURL(local)
+  local='';problem=''
+ }
+ function choose(){
+  const input=document.createElement('input')
+  input.type='file';input.accept='audio/*'
+  input.onchange=()=>{
+   if(!input.files.length||!init())return
+   restore()
+   if(!customNode){customNode=ctx.createMediaElementSource(audio);customNode.connect(gains.volume)}
+   local=URL.createObjectURL(input.files[0]);audio.src=local
+   state.muted=false;apply();save()
+  }
+  input.click()
+ }
+ function panel(back){
+  sheet('声音设置','mixPanel')
+  put(paper,'p','','mixStatus').id='mixStatus'
+  vnButton('',()=>{
+   state.muted=!state.muted;problem=''
+   for(const key of Object.keys(tracks))if(!tracks[key].node)delete tracks[key]
+   apply();save()
+   if(!state.muted)effect('chime')
+  },paper,'primary').id='toggleMix'
+  for(const [key,name] of Object.entries(settings)){
+   const row=put(paper,'label','','mixRow')
+   put(row,'span',name)
+   const slider=put(row,'input'),value=put(row,'output')
+   slider.type='range';slider.min=0;slider.max=100;slider.value=Math.round(state[key]*100);slider.ariaLabel=name
+   value.textContent=slider.value+'%'
+   slider.oninput=()=>{value.textContent=slider.value+'%';state[key]=Number(slider.value)/100;if(ctx)setGain(gains[key].gain,level(key));save()}
+   slider.onchange=()=>{if(key==='effects')effect('click')}
+  }
+  put(paper,'p','配乐和环境声随场景切换。自选音乐仅在本次打开期间有效。')
+  vnButton('选择本地音乐',choose)
+  vnButton('恢复剧情配乐',()=>{restore();apply()}).id='restoreScore'
+  vnButton('返回',back||(()=>paper.close()))
+  sync()
+ }
+ function awaken(){
+  if(!state.muted&&ctx?.state!=='running')apply()
+ }
+ document.addEventListener('click',e=>{
+  awaken()
+  if(e.target.closest('button')&&!e.target.closest('#advance,#line,#choices,#toggleMix,#paper.mixPanel,#talk'))effect('click')
+ },true)
+ document.addEventListener('keydown',awaken)
+ document.addEventListener('visibilitychange',()=>{if(ctx)apply()})
+ window.addEventListener('pagehide',()=>{audio.pause();ctx?.suspend().catch(()=>{})})
+ window.addEventListener('pageshow',()=>{if(ctx)apply()})
+ window.addEventListener('online',()=>{problem='';for(const key of Object.keys(tracks))if(!tracks[key].node)delete tracks[key];scene();sync()})
+ for(const el of [$('#sound'),$('#titleSound'),$('#storySound')])el.onclick=()=>panel()
+ sync()
+ return {scene,effect,panel}
+})()
 
 const releaseId=document.querySelector('meta[name="sakura-release"]').content
 const onlinePage=releaseId!=='standalone'&&location.protocol!=='file:'
