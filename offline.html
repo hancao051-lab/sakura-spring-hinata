@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="color-scheme" content="only light"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>樱落时分 · 日向雏田</title>
 <div id="loading" style="position:fixed;inset:0;z-index:99;display:grid;place-content:center;text-align:center;background:linear-gradient(155deg,#fff2f5,#e7dff9);color:#834767;font:22px serif;letter-spacing:.16em">❀　樱落时分<div style="font:14px sans-serif;margin:20px">正在打开故事…</div></div>
 <meta name="sakura-release" content="standalone">
-<meta name="sakura-build" content="50001">
+<meta name="sakura-build" content="50002">
 <script>
 // 内置浏览器可能只保留 HTTP 缓存。先检查这台设备已启动过的版本，再显示标题。
 try{
@@ -243,8 +243,7 @@ dialog.saveTransfer{width:min(420px,92vw);max-height:88dvh;overscroll-behavior:c
 #actor.wide{height:min(78%,106vw)}
 #actor.closeup{scale:1.13;transform-origin:50% 23%}
 @media(prefers-reduced-motion:no-preference){
- #actor{transition:scale .32s ease;animation:appearVN .32s ease}
- @keyframes appearVN{from{opacity:0}to{opacity:1}}
+ #actor{transition:scale .32s ease}
 }
 #paper .treeBand{display:flex;gap:10px;position:relative;margin-bottom:18px}
 #paper .treeBand button{flex:1;margin:0;min-width:0}
@@ -366,7 +365,8 @@ dialog .gestureList button{width:auto;min-width:4em;font-size:13px;margin:0;padd
 .folio button{flex-shrink:0}
 #line,#choices{overscroll-behavior:contain;touch-action:pan-y}
 @media(orientation:portrait){
- #line{max-height:34dvh;overflow:auto}
+ #line{overflow:visible}
+ #sentence{display:block;max-height:calc(34dvh - 46px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
  #reader.decision #choices{overflow:auto;max-height:calc(100dvh - var(--line-h,125px) - 160px - max(14px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)))}
 }
 @media(orientation:landscape) and (max-height:630px){
@@ -385,7 +385,7 @@ dialog .gestureList button{width:auto;min-width:4em;font-size:13px;margin:0;padd
   </nav>
   <div class="subnav"><button id="album">回忆手册</button><button id="transfer">存档管理</button><button id="settings">设置</button></div>
  </div>
- <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V5.0.1</div>
+ <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V5.0.2</div>
 </div>
 <div id="reader" hidden>
  <div id="vista"></div><img id="standin" hidden alt=""><img id="actor" alt=""><img id="still" hidden alt="">
@@ -3344,7 +3344,7 @@ document.addEventListener('click',e=>{if(main.classList.contains('clean')){e.sto
 document.onkeydown=e=>{if(e.key==='Escape')main.classList.remove('clean')}
 $('#more').onclick=()=>{
  if(busy)return
- panel('樱落时刻 · V5.0.1')
+ panel('樱落时刻 · V5.0.2')
  button('返回标题',goTitle)
  button('回忆手册',openAlbum)
  button('存档管理',openBackup)
@@ -5241,7 +5241,6 @@ function paintVN(){
   if(pic&&!collection.read.includes(pageId(r)))soundtrack.effect(pose==='cg'?'snap':'chime')
   vista.dataset.scene=scene
   vista.style.backgroundImage=pic?'url("'+src+'")':bgFor(place)
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&modeVN!=='fast')vista.animate([{opacity:.38},{opacity:1}],{duration:380})
  }
  reader.classList.toggle('photoScene',pic);actor.hidden=pic||pose==='empty';still.hidden=!pic
  drawVNArt(art,src,look,pose,place)
@@ -5253,7 +5252,7 @@ function paintVN(){
  actor.className=(pose===8&&!look?'wide':pose?'gesture':'')+(currentLine(r)[3]==='!'?' closeup':'')
  actor.dataset.look=look
  $('#who').textContent=speaker==='旁白'?'物语':speaker
- $('#line').scrollTop=0;choices.scrollTop=0
+ $('#line').scrollTop=0;$('#sentence').scrollTop=0;choices.scrollTop=0
  $('#sentence').textContent=line
  choices.replaceChildren()
  if(r.phase==='fork'){
@@ -5336,7 +5335,7 @@ function photoPage(k){
 }
 $('#daily').onclick=dailyMode;$('#novel').onclick=storyMenu;$('#album').onclick=openAlbum;$('#transfer').onclick=openBackup
 $('#settings').onclick=()=>{
- sheet('樱落时分 · V5.0.1')
+ sheet('樱落时分 · V5.0.2')
  readingSpeed();fontOptions()
  put(paper,'p','在「樱之物语」中遇见服装、场景和动作，再到「樱落时刻」自由组合。回溯或重玩可重新选择，在回忆手册查看特别照片线索。')
  put(paper,'p','旧版的好感度、聊天记忆和个人相册都会保留。换设备前请先导出存档。')
@@ -5759,7 +5758,7 @@ function drawVNArt(art,src,look,pose,place){
  const keepActor=art.id==='actor'&&art.dataset.look===String(look)&&art.naturalWidth&&art.style.visibility!=='hidden'
  if(!keepActor)art.style.visibility='hidden'
  if(art.id==='actor'&&!keepActor)fallback()
- const wait=setTimeout(()=>{if(live()){art.style.visibility='hidden';fallback()}},180)
+ const wait=setTimeout(()=>{if(live()&&(!keepActor||!art.naturalWidth)){art.style.visibility='hidden';fallback()}},180)
  art.onload=()=>{
   clearTimeout(wait)
   if(!live())return
