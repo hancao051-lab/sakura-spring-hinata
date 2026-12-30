@@ -259,6 +259,9 @@ dialog.saveTransfer{width:min(420px,92vw);max-height:88dvh;overscroll-behavior:c
 #paper button.primary{background:#865674;color:white}
 #paper .dismiss{position:absolute;width:36px;height:36px;line-height:30px;right:12px;top:6px;padding:0;font-size:22px;border:0}
 #paper input{width:100%;padding:13px;border:1px solid #dbc3d1;border-radius:10px;color:inherit;font:16px system-ui}
+#paper select{width:100%;padding:11px;margin-top:10px;border:1px solid #dbc3d1;border-radius:10px;color:inherit;font:16px system-ui}
+#choices:has(button:nth-child(4)){max-height:calc(100dvh - var(--line-h,125px) - 180px);overflow:auto;gap:6px}
+#choices:has(button:nth-child(4)) button{padding:9px 12px}
 #paper p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.8}
 #paper .slot{display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;white-space:pre-line;border-bottom:1px solid #e2cddd;padding:7px 0}
 #paper .slot span{flex:1}
@@ -325,7 +328,7 @@ dialog button.showClue{outline:2px solid #b56788}
   </nav>
   <div class="subnav"><button id="album">回忆手册</button><button id="transfer">存档管理</button><button id="settings">设置</button></div>
  </div>
- <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V4.7.1</div>
+ <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V4.7.4</div>
 </div>
 <div id="reader" hidden>
  <div id="vista"></div><img id="actor" alt=""><img id="still" hidden alt="">
@@ -2480,8 +2483,238 @@ echoScenes(6,'secret','act1',chose(6,'ringplan',1),
 // 没有在烟花下告白，就不会在枫林提起那张告白照片。
 episodes[3].nodes.letter.when=r=>r.path.includes(4)&&earnedPhoto(r,4)
 
+// 每一段只读当前书签。条件不成立时，直接进入原场景，不会读到别的路线的事。
+function arrival(k,key,title,script,when,art={}){
+ const next=entries[k]
+ sceneVN(k,key,title,script,next,{...art,when,skip:next})
+ entries[k]=key
+}
+const fromChapter=(r,k)=>r.path.at(-2)===k
+
+// 樱花林：第一套相片交给谁保管，要到下一个地点才知道结果。
+connect(0,'paperboat','keeper')
+sceneVN(0,'keeper','多洗的一份',`
+旁第二天，我接到了照相馆的电话。老人问，试机的时候多洗了一条底片，留给谁？
+旁我跑到柜台前。三格小小的影像，第一格是逆光的树，第二格有一只翘起的袖口。第三格黑乎乎的，只能看见两个人的鞋尖。
+雏5这不是我按的。你呢？
+我我记得那时候，我们好像都在忙着抢救报纸。
+雏2那就算是相机自己拍的吧。这可怎么分？剪开以后，小小的一格很容易丢。
+`,[['请她替我们保管这卷底片','safe','trust',1],['约她一起把第三格洗出来','develop','heart',1]])
+sceneVN(0,'safe','代管人',`
+旁她把底片放进一个细长的纸袋，用拇指把封口压平。老人照着柜台上的样本，给我开了一张取件单。
+雏3收好。你想拿回去的时候，就凭这个来找我。
+旁单据的有效期一栏只写着「直到两个人一起出现」。
+`,'otherSide')
+sceneVN(0,'develop','暗处的一点光',`
+旁老人在后屋亮了红灯。显影液里，那两只鞋尖慢慢浮出来。鞋尖中间有颗小小的光点。
+雏!是汽水瓶里的玻璃珠。你看，连我们俩的影子都照进去了。
+我这张也要签名吗？
+雏1要。背面给我留一点地方。等以后知道该写什么了，我再来补上。
+`,'otherSide')
+
+arrival(1,'receipt','红桥收件处',`
+旁-天刚亮，邻居的小孩来敲门，问我是不是丢过一张纸。他把一张沾着露水的取件单举到我眼前。
+我-谢谢你。你在哪里捡到的？
+旁-「桥头。上头写了两个人才能拿，另一个人我认识。她叫我告诉你，这回放在贴着心口的那个袋子里。」
+旁-我重新扣紧衣袋。原来在我盘算着怎么打招呼的时候，她已经认出了我今天要走的路。
+`,chose(0,'keeper',0))
+arrival(1,'printday','第一次交作业',`
+旁-出门前，我把那张只拍到鞋尖的相片翻过来。昨晚写了又擦，最后只留下一个小小的日期。
+旁-我还留了大半页空白。等会儿要把铅笔交给她，问问她想把下一次见面的日子写在哪里。
+`,chose(0,'keeper',1))
+arrival(2,'earlyTrain','车窗上的记号',`
+旁-约好去看海的前一天，练习场的孩子们把一张车票夹在我的本子里。背面是一道算术题，问两个人从相邻的站台出发，几时能到达同一片沙滩。
+旁-我翻到背面想找答案，只有一行小字。「老师要是说自己刚到，千万别信。」
+`,r=>fromChapter(r,1))
+arrival(2,'ticket','两种取件方式',`
+旁-我上车前才摸到取件单。雏田在下方添了一句，「今天临时改址。请到能听见海浪的地方来取。」
+旁-列车员想替我找座位，看见上面的字，忍着笑把纸还给我。「这一张，得等你下了车才管用。」
+`,r=>fromChapter(r,0)&&chose(0,'keeper',0)(r))
+arrival(2,'glass','倒过来的海',`
+旁-出发以前，雏田传来一张照片。那颗汽水瓶里的玻璃珠旁边，多出两道蓝色铅笔画的波纹。
+旁-「背面还没想好。想先把今天的海，放到这颗珠子里。」
+旁-我把另一只空瓶裹进毛巾，塞进了背包。
+`,r=>fromChapter(r,0)&&chose(0,'keeper',1)(r))
+
+// 祭典有两个不同的任务，取决于从哪一条路赴约。
+arrival(4,'classLights','孩子们的委托',`
+旁-练习场的人把我堵在桥头，塞给我一盏还没上色的纸灯笼。他们说老师只顾着替大家写心愿，忘了给自己留一盏。
+旁-有人把一支毛笔硬塞到我手里。一双双眼睛等着看我要写什么。
+`,r=>fromChapter(r,1))
+episodes[4].nodes.classLights.choices=[['写「老师也有休息日」','holiday','love',1],['替她留一整面空白','space','trust',1]]
+delete episodes[4].nodes.classLights.next
+sceneVN(4,'holiday','今天放假',`
+旁-我把笔画描得又黑又粗。孩子们往上吹气，等字一干，立刻举着灯跑了。我跟在后面追了两条街，还是没能把那个写反的「也」字改回来。
+`,'lantern')
+sceneVN(4,'space','等她亲笔写',`
+旁-我们把那一面朝里叠好。孩子们郑重其事地交给我一个新的任务，今晚，要让老师有空把自己的愿望写完。
+`,'lantern')
+arrival(4,'shoreLights','寄回来的贝壳',`
+旁-祭典前一晚，门口多了一只用蓝线扎好的纸包。打开来，是我在海边分给她的那枚白贝壳，下面还垫着一张小小的字条。
+雏-「明天把你的那一枚也带来。我找到了一个能让两座小岛相连的地方。」
+`,r=>fromChapter(r,2))
+connect(4,'lantern','seaKnot')
+sceneVN(4,'seaKnot','灯架下的一座桥',`
+旁-我在第三排灯架底下看见两根蓝线。一根挂着一枚纸折的船，另一根只打了一个活结。原来她把那天在沙滩上堆的小岛，画在了两盏相邻的灯上。
+`,[['把贝壳并排系在船上','sail','heart',1],['各系一边，给小船搭一座桥','cross','love',1]],{when:r=>fromChapter(r,2),skip:'start'})
+sceneVN(4,'sail','顺流',`
+旁-两枚白贝壳一挨到一起，小船就沉下去一点点。我把船底托高，轻轻一推。纸船顺着绳子滑到了另一盏灯下。
+`,'start')
+sceneVN(4,'cross','逆风',`
+旁-小船刚滑到一半，就被风吹了回来。另一头有人伸出手，在船尾点了一下。它终于稳稳当当地停在了中间。
+`,'start')
+connect(4,'yukata radio','blankWish')
+sceneVN(4,'blankWish','空白的那一面',`
+雏1我刚才悄悄把心愿补上去了。要是你去看，得答应我，今天不许把它念出来。
+旁灯笼底下挤着一圈孩子。原先空着的那一面，端端正正写了两个字，「同路」。旁边还画了一大一小两双鞋。
+雏等到我想说的时候，让我自己说。
+`,'act1',{when:chose(4,'classLights',1),skip:'holidayWish'})
+sceneVN(4,'holidayWish','值日生',`
+雏2那个反着写的字，孩子们非说是老师布置的找错题。
+旁她把一张假条塞过来。落款是全班同学的手指印。
+雏7他们批准我今天休息。剩下的路，就请值日生陪我走了。
+`,'act1',{when:chose(4,'classLights',0),skip:'seaWish'})
+sceneVN(4,'seaWish','小船靠岸',`
+雏我在那边等了很久。看到船上多出两只贝壳，才知道你来了。
+我屋檐这么低，我还以为你会直接叫我一声。
+雏1我想多看一会儿。那条船靠岸的时候，很像我们那天牵着手，谁都不想先走。
+`,'act1',{when:r=>chose(4,'seaKnot',0)(r)&&chose(2,'act2',0)(r),skip:'act1'})
+
+// 秋日与雨廊沿用本次夏夜的结果。没有去祭典时，从海岸的约定继续。
+for(const k of [3,5]){
+ arrival(k,'fromSea','那座小岛的地址',`
+旁-从海岸回来，我和雏田互相寄了几张明信片。收件地址都写得很长。「白贝壳岛，靠近帐篷的那一边，第二只碗旁边。」
+旁-邮递员终于忍不住，叫我转告对方，下次有事不妨当面说。第二天，信箱里真的只剩下一张写着时间和地点的小纸条。
+`,r=>fromChapter(r,2))
+ arrival(k,'unspoken','没听到的半句话',`
+旁-那天在河边，我答应等她想好了再开口。往后的几封信里，我们谁也没有提过烟花。
+旁-只有一条红线，跟着信封来来回回。每封信的末尾，雏田都会在上面添一个小小的结。
+旁-这一次，我把红线系在了手腕上。下一次见面，想让她知道，我还记得这个约定。
+`,r=>fromChapter(r,4)&&!earnedPhoto(r,4))
+ arrival(k,'afterFire','照片背面',`
+旁-祭典散场以后，雏田把那张烟花下的照片交给我。相纸背面没有横线，只有她用铅笔画的一颗星星。
+旁-我已经想好了要写的第一个字。可每次提笔，还是会想起她当时是怎样站在我面前，抬起头，把那句话说了两遍。
+`,r=>fromChapter(r,4)&&earnedPhoto(r,4))
+}
+connect(5,'garden bridge','confirmed')
+episodes[5].nodes.bridge.skip='confirmed'
+sceneVN(5,'confirmed','终于发出的那封信',`
+雏之前我们在庭院里谈了好久。还记得我一直没敢拆的那封信吗？
+我嗯。我记得你说，不想再听到别人催着你加油了。
+雏我把它拆开，认认真真读了三遍。这一次，我想先把出发的日子告诉你。
+`,'act1',{when:r=>r.path.includes(1),skip:'act1'})
+// 已经知道带班安排时，避免把它当作第一次得知的消息。
+function continuityText(r,t){
+ if(r.k===6&&r.key==='key'&&r.prologue===5){
+  if(r.i===0)return '确认关系的第二天，我照旧在六点多醒来。昨天我们一起坐车回了村。放在窗台上的两张车票，被风吹得轻轻作响。'
+  if(r.i===9)return '是不是昨天把回程的车票也交给我了？'
+ }
+ if(r.k===6&&r.key==='key'&&r.prologue===4&&r.i===9)return '是不是我昨晚忘了把照相馆的钥匙还给你？'
+ if(r.k===2&&chose(2,'act1',0)(r)&&t.includes('管理员'))return t.replace('海滩管理员','小螃蟹').replace('今天的管理员','那位见证约会的小螃蟹')
+ if(r.k===3&&r.key==='letter'&&r.i===0&&!chose(4,'start',0)(r))return '篮子的内兜里露出一角相纸。照片上，烟花把系在她袖口的红线照得发亮。'
+ if(r.k===5&&r.key==='ending5'&&t.includes('海滩管理员')&&!chose(2,'act1',1)(r))return '……那只在海边碰见的小螃蟹，也来车站送行啦？'
+ if(r.k===3&&r.key==='ending1'&&r.i===0&&!r.path.includes(1))return '入冬前，她接下了邻村教孩子们练习的工作。第一场雪以后，信箱的锁眼冻住了。我用掌心捂了半天，才把小钥匙转了过去。'
+ if(r.k===6&&r.prologue===5&&r.key==='third'&&r.i===2)return '真正开课以前，她回到村里收拾行李。第二个月，我在街边看见了邻村练习场招人的通知。班主任那一栏，写着她的名字。'
+ if(r.k===5&&r.key==='act1'&&r.i===1&&r.path.includes(1))return '日期定下来了。明年春天第一班车，我要去邻村报到。'
+ if(r.k===1&&r.key==='bell'&&r.i===1&&chose(0,'negative',1)(r))return '我按着家属院那把铜钥匙，站在桥中央。旧信箱里的一叠照片，安安稳稳躺在提袋里。'
+ if(r.k===3&&r.key==='orange'&&r.i===0&&!r.path.includes(0))return '义卖的登记册里滑出两张旧报纸。是今年春天，我们在树下各写过一个愿望的那一张。'
+ if(r.k===4&&r.key==='photo'&&r.i===0&&!chose(4,'start',0)(r))return '她用手指轻轻捏住袖口的红线。夜空忽然静了，亮光落在她眼睛里。'
+ return t
+}
+
+// 由本条路线的分歧记录重算，连读旧档、回溯和重访都不需要额外的计分副本。
+function emotionalArc(r){
+ const made=(k,key,index)=>r.forks?.some(f=>!f.phase&&f.k===k&&f.key===key&&f.choice===index)??false
+ const marks=items=>items.filter(args=>made(...args)).length
+ const courage=marks([[0,'keeper',1],[0,'frame',0],[1,'trust',1],[2,'ice',1],[2,'act1',0],[4,'letterbox',0],[4,'act2',0],[3,'theatre',1],[3,'home',0],[5,'wet',0],[5,'truth',0]])
+ const rapport=marks([[0,'album',1],[0,'visitor',0],[1,'act1',1],[1,'plan',0],[2,'act2',0],[3,'act2',0],[4,'act1',0],[4,'classLights',1],[4,'seaKnot',0],[5,'start',0],[5,'act1',1]])
+  +Number(made(0,'frame',1)&&made(4,'act1',0))+Number(made(1,'trust',0)&&made(5,'act1',1))
+ const regret=Number(made(4,'act2',1)&&!made(4,'act1',0))
+  +Number(made(3,'home',1)&&!made(3,'theatre',1))
+  +Number(made(5,'truth',1))+Number(made(5,'truth',1)&&!made(5,'start',0))
+  +Number(made(2,'act1',0)&&made(2,'act2',1)&&!made(2,'ice',1))
+ return {courage,rapport,regret}
+}
+const extraEndings=[
+ {k:3,id:4,label:'把那卷底片带回照相馆',hint:'第二次旅行起，在春天一起洗照片。去过祭典后，在枫林留出两个人的位置，也记得听她的心意。'},
+ {k:5,id:5,label:'把回信换成两张早班车票',hint:'第三次旅行起，先在海边牵手。长廊里听她说完，坦白心事，也把牵挂变成行动。'}
+]
+function extraEnding(r){
+ if(!r.forks||r.path[0]!==0)return
+ const {courage,rapport,regret}=emotionalArc(r)
+ if(regret>=2||courage<3||rapport<3)return
+ if(r.k===3&&r.cycle>=2&&r.path.includes(4)&&chose(0,'keeper',1)(r)&&chose(3,'home',0)(r))return extraEndings[0]
+ if(r.k===5&&r.cycle>=3&&chose(2,'act2',0)(r)&&chose(5,'start',0)(r)&&chose(5,'truth',0)(r))return extraEndings[1]
+}
+function outcomeText(r){
+ const {courage,rapport,regret}=emotionalArc(r)
+ if(regret>=2)return '有几句话没能说完。她把信封留在桌角，迟迟没有封口。'
+ if(courage>=3&&rapport>=3)return '她把铅笔放在两人中间。「这一页，我们一起写吧。」'
+ if(rapport>=3)return '她给我留了半张信纸。她好像已经知道，我正为哪句话犯难。'
+ if(courage>=3)return '我把打了好几遍的腹稿揉成一团。她还在等我自己的那句话。'
+ return '冬天到来时，我终于拿起笔。'
+}
+sceneVN(3,'ending4','第八张底片',`
+旁-那一年第一场雪落下来以前，我又去了一趟旧照相馆。带着春天那卷底片，还有一个厚信封。里面是我们给爷爷写的开店申请。
+旁-老人把申请拿反了，装模作样地研究了半天。「每星期六下午开两个钟头。工资呢？」
+我-两碗南瓜汤。您要是愿意多教我们一会儿，就再加一块派。
+旁-「成交。钥匙在门后那件围裙口袋里。进暗房以前，记得把窗上的缝儿堵好。」
+雏7我把面包店的厚纸板借来了。你先别开灯！我在找那个红开关。
+旁红光亮起来的时候，她的鼻尖蹭着一小块黑。春天放过显影盘的位置上，已经整齐地摆好了七只夹子。
+雏我们给那一张洗两份好不好？一份留给小时候的你，一份给小时候的我。
+我你要把它寄到哪里去？
+雏5寄到桥的两头。你把白板举起来，我去画一列橘子色的火车。等大家走过来，就知道店又开了。
+旁我们把相纸慢慢浸进药水里。两只鞋尖，一颗玻璃珠。最先浮出来的还是那一小块圆圆的光。
+雏!你看这一边。我上回怎么没发现呢？
+旁那双看上去并排放着的鞋，其实都朝对方挪了一点。鞋头几乎就要挨上了。
+雏那天我说过，等我知道写什么了，就把背面那一行补上。
+旁她在相纸背面比了比，没有动笔。伸出手，牵住了我空着的那一只手。
+雏3现在知道了。我想写「合伙人」。只做礼拜六的合伙人，你愿意吗？
+我星期天也可以。要是你愿意，我们还可以从星期一开始谈。
+雏2那可要重新写一份申请才行。
+旁-第一位客人是那个曾经借给我们三分钟的小男孩。他的妹妹已经会自己站到红点上，等哥哥数完一二三。
+旁-那天关门的时候，七个夹子全用完了。我们又从柜台下面翻出第八只，夹住两个初学者拍得歪歪扭扭的招牌。
+旁-「河岸照相馆。今天两个人都在。」
+`,{finish:4},{look:0,place:0})
+sceneVN(5,'ending5','始发站见',`
+旁-她出发那天，售票员问我买到哪儿。我本来背好了站名，开口却说，麻烦给我两张最早的车票。
+旁-「两张都到终点？」
+我-一张到终点。另一张，到换乘站。
+旁-雏田拎着包赶过来。她看见我肩上的行李，眼睛一下睁大了。
+雏5等一下。你今天不是要去报到吗？
+我我查了时刻表。头一段路正好可以一起走。
+旁我申请调去山口的巡逻队，那边最缺人手。她的新教室在山的另一边。两地之间每天有三班车，第一班在这个车站碰头。
+雏你确定吗？要是为了我才去那么远……
+我那天我在长廊里，光顾着猜自己会不会被落下。其实我也有件想试试的事，怕说出来，你就不能安心走了。
+雏4原来你也瞒着我。我们才刚说好，担心的事情也要讲。
+我嗯。所以今天把两张票都给你看。再晚一点，我又该想，等安顿好了再说。
+旁她把两张票翻到背面。票背各有一半圆圆的铅笔印。拼在一起，是一只很丑的螃蟹。
+雏2……那位海滩管理员，换到车站工作啦？
+我来检查我们有没有好好遵守规定。特别是手牵到哪一站才能松开。
+雏3我想改一条。到了换乘站，你先走。等我看见你上了车，我也会自己往前走的。
+旁列车快到岔路口时，她从包里拿出两只还热着的饭团。给我那只里面藏着梅干。她那只里面也有。我们在同一秒皱起了眉头。
+雏!下个月第一个休息日，早上六点十分。就在今天买票的窗户下面。
+我到时我想告诉你一件事。可能会说得很慢。
+雏那就从六点十分慢慢说到七点。晚一班车也没关系。
+旁-我下了车。列车从另一边开出去，车窗里伸出一只手，用力挥了两下。我没追上去。我知道下一次见面是哪一天了。
+旁-一个月后，我们各自坐着第一班车回到这里。那天在窗口卖票的人说，从没见过两个人，在他的站牌下站了那么久，一张票也没买。
+`,{finish:5},{look:5,place:4})
+
+// 终章入口独立，记录开篇时已经走过的结局，后来解锁不会改写旧书签。
+arrival(6,'returnTicket','留在站台上的那一小时',`
+旁-我们在车站的窗口前终于把心意说了出来。早班车都开走了，我才发现手里那两只饭团都凉了。
+雏1明天第一次以恋人的身份见面，还是有点不知道该说什么。要不先给我一张纸？
+旁她当场写了一张清单，折好藏在围巾下面。我们约定，在她正式带班前，一起回家过一个周末。
+`,r=>r.prologue===5,beforeWedding)
+arrival(6,'redLight','最后一卷胶片',`
+旁-星期六打烊以后，我把下个星期的值班簿翻开。在星期天的空格里，写了一行很小的字。
+我如果明天不用一起工作，你还想来见我吗？
+雏3想。可以不穿这件围裙，光是做你的恋人吗？
+旁在那盏红灯下面，我们终于谈妥了从星期一到星期天的事。
+`,r=>r.prologue===4,beforeWedding)
+
 const novelKey='sakura.novel.1'
-const endingNames=['依然是朋友','错过的花期','明年的樱花','往后的每一个春天']
+const endingNames=['依然是朋友','错过的花期','明年的樱花','往后的每一个春天','第八张底片','始发站见']
 const pageId=r=>[r.k,r.key,r.i].join('.')
 const pageNode=r=>episodes[r.k].nodes[r.key]
 const currentLine=r=>pageNode(r).lines[r.i]
@@ -2490,23 +2723,30 @@ function validateNovel(d){
  const list=(a,max,test)=>Array.isArray(a)&&a.length<=max&&a.every(test)
  const key=s=>typeof s==='string'&&s.length<160
  const validPage=r=>r&&int(r.k,6)&&key(r.key)&&Object.hasOwn(episodes[r.k].nodes,r.key)&&int(r.i,pageNode(r).lines.length-1)
+ const validRecall=(answers,k)=>answers&&typeof answers==='object'&&!Array.isArray(answers)&&
+  Object.entries(answers).every(([id,index])=>Object.hasOwn(episodes[k].nodes,id)&&
+   episodes[k].nodes[id].choices&&int(index,episodes[k].nodes[id].choices.length-1))
  const validRun=r=>r===null||validPage(r)&&int(r.round,1e6)&&int(r.time,8640000000000000)&&
   (r.cycle===undefined||int(r.cycle,4)&&r.cycle>0)&&
   (r.gallery===undefined||list(r.gallery,1600,v=>v===null||typeof v==='string'&&/^[0-6]\.(?:[0-8]|cg|empty)$/.test(v)))&&
   ['love','heart','trust'].every(k=>int(r[k],100))&&typeof r.name==='string'&&r.name.length<=16&&
   list(r.path,12,k=>int(k,6))&&list(r.history,1600,x=>list(x,2,key)&&x.length===2)&&
-  [undefined,'fork','done'].includes(r.phase)&&(r.phase!=='done'||int(r.ending,3))&&
+  [undefined,2,4,5].includes(r.prologue)&&[undefined,'fork','done'].includes(r.phase)&&(r.phase!=='done'||int(r.ending,endingNames.length-1))&&
   list(r.forks,80,f=>validPage(f)&&int(f.at,r.history.length)&&int(f.depth,12)&&
    (f.choice===undefined||int(f.choice,9))&&[undefined,'fork'].includes(f.phase)&&['love','heart','trust'].every(k=>int(f[k],100)))
  return !!d&&typeof d.name==='string'&&d.name.length<=16&&int(d.round,1e6)&&
   ['looks','places','cgs'].every(k=>list(d[k],7,n=>int(n,6)))&&d.looks.includes(0)&&d.places.includes(0)&&
   list(d.poses,56,n=>int(n,56)&&n>0&&d.looks.includes(Math.floor((n-1)/8)))&&
   (d.completed===undefined||list(d.completed,7,n=>int(n,6))&&new Set(d.completed).size===d.completed.length&&d.cgs.every(k=>d.completed.includes(k)))&&
-  d.dates&&d.cgs.every(k=>int(d.dates[k],8640000000000000))&&list(d.endings,4,n=>int(n,3))&&list(d.read,3000,key)&&list(d.picked,500,key)&&
+  d.dates&&d.cgs.every(k=>int(d.dates[k],8640000000000000))&&list(d.endings,endingNames.length,n=>int(n,endingNames.length-1))&&new Set(d.endings).size===d.endings.length&&list(d.read,3000,key)&&list(d.picked,500,key)&&
   (d.finished===undefined||list(d.finished,3,n=>int(n,d.round))&&new Set(d.finished).size===d.finished.length)&&
   (d.tokens===undefined||list(d.tokens,keepsakes.length,n=>int(n,keepsakes.length-1))&&new Set(d.tokens).size===d.tokens.length)&&
   (d.speed===undefined||[.75,1,1.5,2].includes(d.speed))&&
   (d.lastVisit===undefined||int(d.lastVisit,8640000000000000))&&
+  (d.recalled===undefined||Array.isArray(d.recalled)&&d.recalled.length===7&&d.recalled.every(validRecall))&&
+  (d.recallRounds===undefined||list(d.recallRounds,7,n=>int(n,d.round))&&d.recallRounds.length===7)&&
+  (d.home===undefined||list(d.home,4,s=>typeof s==='string'&&/^[01]{0,3}$/.test(s))&&d.home.length===4)&&
+  (d.latestHome===undefined||int(d.latestHome,3)&&d.home?.[d.latestHome]?.length>0)&&
   validRun(d.auto)&&list(d.slots,3,validRun)&&d.slots.length===3&&(d.wall===-1||d.cgs.includes(d.wall))
 }
 let collection={name:'',round:0,looks:[0],places:[0],poses:[],cgs:[],dates:{},endings:[],read:[],picked:[],auto:null,slots:[null,null,null],wall:-1}
@@ -2523,8 +2763,19 @@ collection.finished??=[...new Set([collection.auto,...collection.slots].filter(r
 if(!collection.finished.length&&collection.endings.length&&collection.round)collection.finished.push(collection.round)
 collection.tokens??=[]
 collection.speed??=1
+collection.home??=['','','','']
+collection.recallRounds??=Array(7).fill(0)
+if(!collection.recalled){
+ collection.recalled=episodes.map(()=>({}))
+ // 旧档只有选项总表和部分书签。只迁移能从完整路线核实的回答。
+ for(const r of [...collection.slots,collection.auto].filter(Boolean).sort((a,b)=>a.time-b.time)){
+  const snapshot=normalizeRun(structuredClone(r))
+  for(const k of r.path)if(r.k!==k||r.phase||r.key==='morning')recordChoices({...snapshot,k})
+ }
+}
 const nextCycle=()=>1+collection.finished.length
-const allSouvenirs=()=>collection.cgs.length===7&&collection.poses.length===56&&collection.tokens.length===keepsakes.length&&collection.endings.length===4
+// 四个原结局解锁的感谢信仍然保留。额外结局带来两段各自的终章序幕。
+const allSouvenirs=()=>collection.cgs.length===7&&collection.poses.length===56&&collection.tokens.length===keepsakes.length&&[0,1,2,3].every(n=>collection.endings.includes(n))
 const relationNames=['初识','熟悉','信任','心动','恋人','夫妻']
 function relationLevel(){
  if(collection.endings.includes(3))return 5
@@ -2555,14 +2806,23 @@ const library={
 const canMarry=()=>collection.endings.includes(2)&&episodes.slice(0,6).every((_,k)=>library.hasCG(k))
 function routeChoices(r){
  if(r.k===0)return [['去红桥边看她练习',1],['坐车去看落日',2]]
- if(r.k===1)return [['约在夏夜祭典见面',4],['赶最后一班车去海边',2]]
+ if(r.k===1)return [['约在夏夜祭典见面',4],['周末坐早班车去海边',2]]
  if(r.k===2&&!r.path.includes(1))return [['一起去看烟花',4],['等秋天，再一起野餐',3]]
  if([2,4].includes(r.k))return [['去林间的义卖会',3],['约在雨后的长廊',5]]
- return [['在照片背面写下「我喜欢你」',-1],['约好做彼此最好的朋友',-2],['把没写完的信留在抽屉里',-3]]
+ const options=[['在照片背面写下「我喜欢你」',-1],['约好做彼此最好的朋友',-2],['把没写完的信留在抽屉里',-3]]
+ const extra=extraEnding(r)
+ if(extra)options.push([extra.label,-extra.id])
+ return options
 }
 function getEnding(r,option){
+ if(option<=-4&&extraEnding(r)?.id===-option)return -option
  if(option===-2)return 0
  if(option===-3)return 1
+ const {courage,rapport,regret}=emotionalArc(r)
+ if(r.path?.length>=3){
+  if(regret>=2&&rapport<4)return r.k===5?1:0
+  if(courage<2||rapport<2||r.heart<2)return 0
+ }
  if(r.k===5&&chose(5,'truth',1)(r)&&r.trust<4)return 1
  if(r.k===3&&chose(3,'home',1)(r)&&r.heart<2)return 0
  return r.heart>=1&&r.trust>=1&&r.love>=1?2:0
@@ -2572,7 +2832,9 @@ function finishText(r){
  '我们把两张长椅搬到树荫里，各自挑了一张最喜欢的照片。她在相册背面写下「给我最好的朋友」。下一次见面，我们依旧有说不完的话。',
  '寄出的只有那封祝福。没能说出口的话，留在了去年的相册里。夹在书里的那片花瓣，还保留着去年春天的颜色。',
  '她把两张相片并排贴好，又用小指勾住我的手。明年看花的约定，从此有了新的意思。',
- '那张早餐照成了新相册的第一页。日常的「回忆」里，已经有了我们两个人的家。'
+ '那张早餐照成了新相册的第一页。日常的「回忆」里，已经有了我们两个人的家。',
+ '橱窗里那张照片一直没有换掉。每逢星期六，记得在门口敲两下。有人会出来接你。',
+ '时刻表换过很多次。第一个休息日，早上六点十分，我们始终记得在哪儿碰头。'
  ][r.ending]
 }
 
@@ -2969,7 +3231,7 @@ $('#sound').onclick=()=>{
 }
 $('#more').onclick=()=>{
  if(busy)return
- panel('樱落时刻 · V4.7.1')
+ panel('樱落时刻 · V4.7.4')
  button('返回标题',goTitle)
  button('回忆手册',openAlbum)
  button('存档管理',openBackup)
@@ -3292,7 +3554,7 @@ function choosePlace(){
   if(!ownsPlace(i))return lockedCard(grid,name,'place',i,clue)
   const b=button(name,()=>{
    if(!ownsPlace(i))return
-   state.place=i;step=intro.length;save();applyPlace();say(descriptions[i][0],11)
+   state.place=i;step=intro.length;save();applyPlace();say(placeMemory(i)||descriptions[i][0],11)
   },grid)
   b.style.backgroundImage='linear-gradient(transparent 35%,#231331ce),'+(i?'url("'+placeImages[i-1]+'")':originalSky)
   if(i===state.place)b.className='active'
@@ -3971,6 +4233,14 @@ function bubble(text,mine=false){
 }
 function suggestions(){
  const row=$('#ideas');row.replaceChildren();row.scrollLeft=0
+ if(pendingMemory)action(row,'后来呢',()=>sendChat('后来呢'))
+ else if(collection.completed.length){
+  const k=collection.auto?.path.slice().reverse().find(n=>rememberedScene(n))??collection.completed.find(n=>rememberedScene(n))
+  if(k!==undefined){
+   const label='还记得'+places[episodes[k].place]+'吗'
+   action(row,label,()=>sendChat(label))
+  }
+ }
  for(const idea of topics[follow]||topics.start)action(row,idea,()=>{
   if(idea==='打开记忆本')return memoryPanel()
   if(idea==='拍张照吧'){leaveChat();studio();return}
@@ -3999,6 +4269,7 @@ function sendChat(line){
   [/^(猜猜看|你猜|有个问题)[？?]*$/,5,'嗯？让我想一想……']
  ].find(([pattern])=>pattern.test(text))
  const memory=storyReply(text)
+ if(memory)follow='start'
  const [answer,n]=memory?[memory,9]:match&&ownsPose(match[1])?[match[2],poseInfo(match[1]).m]:reply(text)
  thread.push({text,mine:true},{text:answer,mine:false});thread=thread.slice(-60)
  if(book.keep)writeBook()
@@ -4016,6 +4287,7 @@ function fitChat(){
 window.visualViewport?.addEventListener('resize',fitChat)
 window.addEventListener('resize',fitChat)
 function leaveChat(){
+ pendingMemory=null
  clearPose()
  clearTimeout(chatTimer);draft.blur();chatBox.hidden=true
  main.classList.remove('chatting');main.style.removeProperty('height')
@@ -4216,6 +4488,183 @@ function openBackup(){
  home();modal.showModal()
 }
 
+// 日常只记选择编号。优先使用当前时间线，其余章节用最近一次读完的记录。
+const recollections=[
+ [
+  ['start',/初遇|书签|花瓣|麻雀/,[
+   ['那阵风差点把书签卷进河里。你捏住红线那一下，我到现在都记得。','后来我把那条线打了两个结，拆的时候，还想找你帮忙。'],
+   ['你说我发间多了一朵花。后来我给妹妹寄的信里，真的夹了三朵。','她把第三朵贴到了回信的信封上。这才又回到我手里。'],
+   ['你把树上的麻雀也算成了一朵花。它一飞，我就知道我们得从头数了。','现在它每次回来，我都会多留一颗米。毕竟是我们的第八朵嘛。']]],
+  ['keeper',/底片|显影/,[
+   ['取件单上写着，两个人一起出现才有效。我想给你一个回来找我的理由。','其实那天我也紧张，怕这么明显的心思，你一眼就看出来。'],
+   ['第一次进暗房，我们在玻璃珠里找到了两个人的影子。','那半张相纸的空白，我一直舍不得给别人写。']]]
+ ],
+ [
+  ['plan',/庭院|粉笔|休息|铃铛/,[
+   ['你画的休止符多了六条腿，后来孩子们都喊它螃蟹老师。','现在谁想休息，就把两只手举起来，假装自己长了两只钳子。'],
+   ['你把铃铛系在腰带上，连七八得多少都敢故意答错。','那个孩子现在已经敢举手了。有时我会故意多等他几秒。']]],
+  ['trust',/钥匙|留下|舍不得/,[
+   ['那天你说，每周能帮我照看两个早晨的练习场。我一听就知道你认真算过了。','最让我安心的，是你没有答应一件自己做不到的事。'],
+   ['你在庭院说希望我留下的时候，我让你又说了一次。','有一个人盼着我回来，走远一点也就没有那么可怕了。']]]
+ ],
+ [
+  ['act2',/海边|海岸|牵手|潮线|打水仗|水花|贝壳/,[
+   ['还记得海边吗？明明早就走到了干沙上，我们还是牵着手找下一块路牌。','我其实认识那条路。只是再多走几步，就可以多牵一会儿。'],
+   ['你先踢过来的水花，我可没忘。轮到我还手，你连相机都举到头顶去了。','那块蓝玻璃现在还在窗边。下回去海边，我要多带一条毛巾。']]],
+  ['ice',/刨冰|保密/,[
+   ['你吃完刨冰还笑着让我拍照，整条舌头都是蓝色的。','照片里其实也拍到了我，就在摊子的玻璃窗上。'],
+   ['你要我替刨冰的事保密。我也只告诉了你，我提前到了很久。','那天我连糖水瓶有多满都记住了。等人的时候，时间真慢呀。']]]
+ ],
+ [
+  ['home',/枫林|桌子|橡子|窗下/,[
+   ['你想把桌子放到窗下。那天我已经在想，第一顿饭要煮什么了。','大概会煮南瓜汤。因为那时候，我手里能用的食材只有一篮子南瓜。'],
+   ['我们约好，把橡子放倒就是想有人来陪。我放倒它的时候，你看见了吧？','想自己坐一会儿也没关系。我的那把椅子，一直都在附近。']]],
+  ['act2',/野餐|派|枫叶|南瓜/,[
+   ['我们把那块派分开的时候，你的名字也分成了两半。','我只闭了一会儿眼，醒来太阳竟到了山背后。你肩膀还酸吗？'],
+   ['你从我头发里捡的枫叶，叶脉比照片上的树枝还清楚。','把它夹进书里以后，我每次都会多翻到那一页。']]]
+ ],
+ [
+  ['act2',/烟花|烟火|团扇|告白/,[
+   ['第一声烟花盖住了我的声音。你告诉我，只听清了一个「你」。','你肯老实告诉我没听清，我反而有勇气再靠近一点。'],
+   ['你把团扇卷成小喇叭递给我，差点让整条河堤都听见。','那时候我笑得厉害。好在你愿意等我慢慢说。']]],
+  ['wish',/祭典|木牌|走散/,[
+   ['那枚写着你名字的木牌，最后系在了你自己手腕上。','我给绳结多留了一指宽，怕人多的时候勒疼你。'],
+   ['我们交换了木牌。我把你的名字藏在左边袖口里。','我走两步就要摸一下。那一晚最怕弄丢的东西，只有这一件。']]]
+ ],
+ [
+  ['truth',/长廊|雨廊|下雨|迟到|失约|可可/,[
+   ['长廊那天我们说好了，哪怕生气也可以告诉对方。我现在还记得。','你说要陪我生一会儿气。听到那儿，我的气就已经消了一半。'],
+   ['雨还没停，我们交换了信封。你说想不出写什么，也可以先寄一行字。','后来我发现，写一句「今天有点想见你」，就够贴上邮票了。']]],
+  ['act2',/雨伞|伞下|末班车/,[
+   ['伞下那块空位，我犹豫了好久。后来你把手伸过来了。','其实我刚好也在想，要是能牵一下你的手就好了。'],
+   ['你把伞偏过来的时候，自己那边的衣服都湿透了。','下一次换我撑吧。两个人都要平平安安、干干爽爽地到家。'],
+   ['你说一起数到第十班车。我那时一点也不想让它来得太早。','因为要是错过了，就能和你一直走到家。']]]
+ ],
+ [
+  ['ringplan',/求婚|戒盒|单膝/,[
+   ['你单膝跪下的时候，我先看见了地板上那颗不听话的钉子。','后来我每次看那张方格纸，都记得窗边那一小片阳光。'],
+   ['你在樱花树下数到三，我替你接着数。花火藏在灌木后面，快门按得早了一点。','我当时想，你要是太紧张，那剩下的那句话也可以让我来说。']]],
+  ['act2',/婚礼|婚戒|结婚|教堂/,[
+   ['婚礼前我们对过戒指上的花纹。合起来才是一整朵樱花。','我现在偶尔还会把手并排放好，再偷偷看一眼。'],
+   ['那天你像初遇时一样伸出了手。那一回，是我先牵住你的。','教堂门一打开，我就不紧张了。家里人全在笑。']]]
+ ]
+]
+function recordChoices(r){
+ const answers={}
+ for(const f of r.forks){
+  if(f.k===r.k&&!f.phase&&Number.isInteger(f.choice))answers[f.key]=f.choice
+ }
+ collection.recalled[r.k]=answers
+ collection.recallRounds[r.k]=r.round
+}
+function rememberedChoice(k,key){
+ const r=collection.auto
+ if(r?.path.includes(k)){
+  const fork=r.forks.find(f=>f.k===k&&f.key===key&&!f.phase)
+  return fork&&previousChoice(r,fork)
+ }
+ if(r&&collection.recallRounds[k]===r.round)return
+ return collection.recalled[k]?.[key]
+}
+function rememberedScene(k,text='',specific=false){
+ const lines=recollections[k]
+ if(!lines)return
+ const matching=lines.filter(([,re])=>re.test(text))
+ for(const [key,,answers] of matching.length?matching:specific?[]:lines){
+  const i=rememberedChoice(k,key)
+  if(Number.isInteger(i))return answers[i]
+ }
+}
+let pendingMemory
+function rememberConversation(text){
+ const last=pendingMemory
+ pendingMemory=null
+ if(last&&/^(然后呢|后来呢|接着说|再说一点|还有呢|为什么)[啊呀？?。！!]*$/.test(text))return last
+ if(!/记得|想起|回忆|还记不记得|当时|那天|那次/.test(text))return
+ if(/相册|照片|我叫什么|你记得我的名字/.test(text))return
+ const context=collection.auto?.path.slice().reverse()||[]
+ const locations=[/初遇|樱花林/,/庭院|练习场/,/海边|海岸/,/枫林|野餐/,/祭典|烟花/,/长廊|雨廊/,/教堂|婚礼|求婚/]
+ const explicit=locations.findIndex(re=>re.test(text))
+ const order=explicit>=0?[explicit]:[...new Set([...context,...chapterOrder])]
+ for(const k of order){
+  // 同时提到地点和细节时，先找对应的决定，例如「海边的刨冰」。
+  const detail=explicit<0?text:text.replace(locations[k],'')
+  const line=rememberedScene(k,recollections[k].some(([,re])=>re.test(detail))?detail:text,explicit<0)
+  if(line){pendingMemory=line[1];return line[0]}
+ }
+ if(explicit>=0&&collection.auto&&(collection.auto.path.includes(explicit)||collection.recallRounds[explicit]===collection.auto.round))return '这一次的故事还没走到那里。等我们亲自经历过，再讲给你听吧。'
+}
+function placeMemory(place){
+ const k=episodes.findIndex(e=>e.place===place)
+ return rememberedScene(k)?.[0]
+}
+
+// 四组婚后日常，每组有三次相互关联的决定。重读已完成的对话不会修改答案。
+const homeChapters=[
+ [
+  ['早饭轮到谁','今天你煎蛋，还是我来？',['我来，七分熟','那我去烤面包。你上次画的番茄酱樱花，我还想再看一次。'],['帮你系围裙','好。系松一点，等会儿我们还要一起去买菜。']],
+  ['锅边的圆圈',['你的蛋翻得好漂亮。边上还空着一小块，给我画什么呢？','你在背后打的结像朵花。出门前，还想请你帮个忙。'],['画一张两人的菜单','一人点一道。今天谁也不用猜对方爱吃什么。'],['装两份带走','一盒给你，一盒给我。中午见面就拿来交换。']],
+  ['午饭的约定',['你写的菜单还贴在冰箱上，最下面有块空白。','今天中午打开饭盒，才发现你连筷子也换给我了。'],['明天早点叫我','好。以后第一声早安，就由我负责。'],['周末一起睡个懒觉','那就把星期天那一格留白。早饭晚一点也没关系。']]
+ ],
+ [
+  ['新相册的第一页','今天要不要补拍那张早餐照？',['先摆好两副碗筷','等等，得让两双手也入镜。花火看了会笑吧。'],['用十秒定时','这一次我不负责按快门啦。往这边坐一点。']],
+  ['多洗的那一份',['照片里四只手都在抢最后一片面包。多洗的这张送给谁？','倒数到一，你突然冲着镜头眨眼。我想再洗一张送人。'],['送去照相馆','爷爷肯定会问我们，有没有好好对焦。'],['寄给花火','地址我来写。你在背面留一句悄悄话。']],
+  ['回邮',['爷爷回信说，这一张可以挂进橱窗，想让我们自己起名。','花火把照片贴在了家里。她说，得补一个正经的名字。'],['就叫「早餐两份」','最普通的名字。过很多年再看，也闻得到面包的香味。'],['写上两个人的姓和名','我来写你的，你来写我的。就像最初那张报纸。']]
+ ],
+ [
+  ['灯下的值班表','明晚又要轮到我值夜班了。',['带一壶热可可','记得只放两颗棉花糖。留一个杯子，换班时一起喝。'],['约在老地方接你','好，我也会提前捎信。别在雨里空等。']],
+  ['迟来的消息',['热可可还冒着气，可我得晚半小时换班。收到我的信了吗？','你要出门了吧？我刚接到临时任务，得晚一点才能走。'],['回信约好新的时间','那就九点一刻。旁边的面馆还亮着灯。'],['在家煮面等你','想要一只溏心蛋。进巷子以前我会打电话。']],
+  ['两盏小灯',['面馆老板给我们加了一份葱花，说等人的那位辛苦了。','隔着好远，就看见厨房的窗户亮着。汤也还热着呢。'],['明天换你叫我起床','好。今晚闹钟也放一天假。'],['先把下周的班对一遍','两张值班表叠起来，刚好有一个完整的下午。我们去走走吧。']]
+ ],
+ [
+  ['回家以前','走到门口才想起，今天忘了一件重要的事。',['说一声我回来了','欢迎回家。嗯，这样今天就圆满了。'],['轻轻牵住她','这次换我开门。你拿着相册，别让它淋湿。']],
+  ['玄关里的声音',['你刚才那声「我回来了」，我在厨房也听得清清楚楚。','一手牵着你，一手开门，钥匙差点滚到柜子底下。'],['在门边挂一串铃','以后听见它，我就知道是你回来了。'],['放一个盛钥匙的碟子','那只蓝边碟子吧。每次碰一下，叮的一声。']],
+  ['有人先到家',['今天轮到我先推开门。那串铃铛，真的很像练习场里的声音。','两把钥匙都在蓝边碟子里了。看起来也像一张小小的合照。'],['去窗边看一会儿落日','靠窗的位置我给你留好了。坐近一点。'],['趁天还亮浇浇花','你快来看，搬家那天种下的种子，发芽啦。']]
+ ]
+]
+function homeQuestion(item,path,i){
+ const t=item[1]
+ return Array.isArray(t)?t[Number(path[i-1])]:t
+}
+function homeEvent(k){
+ const arc=homeChapters[k],path=collection.home[k],i=path.length
+ if(relationLevel()!==5)return
+ if(i===arc.length){
+  panel(arc[0][0]+' · 家庭日记')
+  arc.forEach((item,j)=>{
+   const [choice,line]=item[2+Number(path[j])]
+   note('雏田　'+homeQuestion(item,path,j));note('我　'+choice);note('雏田　'+line)
+  })
+  button('返回',sharedDays)
+  return
+ }
+ const item=arc[i]
+ panel(item[0]);note(homeQuestion(item,path,i))
+ item.slice(2).forEach(([choice,line],n)=>button(choice,()=>{
+  if(collection.home[k]!==path||relationLevel()!==5)return
+  collection.home[k]+=n;collection.latestHome=k
+  keepNovel();say(line,9)
+  hint(i+1===arc.length?'已写入家庭日记':'下次在「共同回忆」继续这件事。')
+ }))
+ button('返回',sharedDays)
+}
+function homeLastLine(){
+ const k=collection.latestHome,path=collection.home[k]
+ if(!path)return
+ return homeChapters[k][path.length-1][2+Number(path.at(-1))][1]
+}
+function homePostscript(){
+ if(relationLevel()!==5||!collection.home.every(p=>p.length===3))return
+ panel('第一个结婚纪念日')
+ const [food,photo,night,door]=collection.home
+ note(food[2]==='0'?'她照约定叫醒我。窗台上摆着两只刚刚煎好的蛋。':'我们睡过了早饭时间。她宣布，今天午饭就从烤面包开始。')
+ note(photo[1]==='0'?'照相馆爷爷寄来一张翻拍的橱窗照。正中间，是我们的早餐。':'花火把一张歪歪扭扭的早餐照放大，寄回来给我们做纪念。')
+ note(night[1]==='0'?'我们又去了一次那家开到很晚的面馆。这一回，谁也不用等。':'晚上我把面端上桌，照旧留了一只溏心蛋给她。')
+ note(door[1]==='0'?'风从门外吹进来，铃声和去年一样清脆。':'两串钥匙在蓝边碟子里轻轻碰在一起。')
+ button('合上相册',()=>say('去年的今天，我们刚刚到家。今天，也欢迎你回来。',12))
+ button('返回',sharedDays)
+}
+
 const bondLines=[
  ['今天也是来赏花的吗？','啊，手上有花粉吗？','我刚才在看风往哪边吹。','谢谢你，还特地想到了我。'],
  ['我刚才还在想，今天会不会在树下遇见你。','要一起去看看那枝迟开的花吗？','发簪还在吗？这次可别又多出一朵。','要不要像上次一样，找个长椅坐下来分？'],
@@ -4224,44 +4673,60 @@ const bondLines=[
  ['今天比平时晚了一点。我有点想你了。','今天可以一直不松手吗？','再靠近一点。我有一句只说给你听的话。','谢谢你。我也悄悄准备了回礼，猜猜在哪？'],
  ['欢迎回来。厨房里有热汤，小心烫。','戒指还是有点凉呢，借你的手暖一下。','还是你知道，哪一缕头发总是不听话。','放在餐桌靠窗的那一边吧。每天早上我们都能看见。']
 ]
-const ourHome=[
- ['早饭轮到谁','今天你煎蛋，还是我来？',['我来，七分熟','那我去烤面包。你上次画的番茄酱樱花，我还想再看一次。'],['帮你系围裙','好。系松一点，等会儿我们还要一起去买菜。']],
- ['新相册的第一页','今天要不要补拍那张早餐照？',['先摆好两副碗筷','等等，得让两双手也入镜。花火看了会笑吧。'],['用十秒定时','这一次我不负责按快门啦。往这边坐一点。']],
- ['灯下的值班表','明晚又要轮到我值夜班了。',['带一壶热可可','记得只放两颗棉花糖。留一个杯子，换班时一起喝。'],['约在老地方接你','好，我也会提前捎信。别在雨里空等。']],
- ['回家以前','走到门口才想起，今天忘了一件重要的事。',['说一声我回来了','欢迎回家。嗯，这样今天就圆满了。'],['轻轻牵住她','这次换我开门。你拿着相册，别让它淋湿。']]
-]
 function dailyGreeting(){
  const n=relationLevel(),now=Date.now(),away=collection.lastVisit&&now-collection.lastVisit>3*86400000
+ const previousVisit=collection.lastVisit
  collection.lastVisit=now;keepNovel()
  const d=new Date(now),day=(d.getMonth()+1)*100+d.getDate()
- if(away)return n>=4?'好久不见。今天晚一点走吧，我攒了好多话想和你说。':'有几天没遇见你了。最近还好吗？'
+ if(away){
+  const story=placeMemory(state.place)
+  if(story&&now-previousVisit>7*86400000)return '好久没见了。'+story
+  return n>=4?'好久不见。今天晚一点走吧，我攒了好多话想和你说。':'有几天没遇见你了。最近还好吗？'
+ }
  if(day===101)return n===5?'新年快乐。今年的第一张合照，就在家门口拍吧。':'新年快乐。今年的花开了，也一起去看吧。'
  if(day===214&&n>=4)return '左边那颗有点歪的巧克力是我做的。你先尝尝看？'
- if(n===5)return ['早安。昨晚说好的煎蛋，今天轮到谁啦？',bondLines[n][0],'欢迎回家。先吃饭，还是先看看今天洗出来的照片？','枕边那盏小灯还亮着。我想等你说完晚安再关。'][period()]
+ if(n===5){
+  const morning=['早安。今天谁来煎蛋呢？','早安。今天还要在煎蛋旁边画樱花吗？','早安。要帮我系一下围裙吗？']
+  const meal=collection.home[0]
+  return [meal.length===3?(meal.endsWith('1')?'早呀。难得有空，我们再躺一会儿吧。':'早安，今天也由我来叫醒你。'):morning[meal?1+Number(meal[0]):0],bondLines[n][0],'欢迎回家。先吃饭，还是先看看今天洗出来的照片？','枕边那盏小灯还亮着。我想等你说完晚安再关。'][period()]
+ }
  return (n&&collection.name?collection.name+'，':'')+bondLines[n][0]
 }
 function touchMemory(key){
  const n=relationLevel()
  if(!n)return
+ if(key==='hand'&&state.place===2){
+  const sea=rememberedChoice(2,'act2')
+  if(sea===0)return '到路牌了。今天……也要再多牵一会儿吗？'
+  if(sea===1)return '拉我去踩水吗？今天要先把相机放在安全的地方。'
+ }
+ if(key==='shoulder'&&state.place===5&&rememberedChoice(3,'act2')===0)return '上次我在这里睡着了。这次要不要换你靠一会儿？'
+ if(key==='hand'&&state.place===4&&rememberedChoice(5,'act2')===1)return '伞不用再往我这边挪了。靠过来一点吧。'
  if(key==='hand')return bondLines[n][1]
  if(key==='hair')return bondLines[n][2]
  if(key==='head'&&n>=4)return n===5?'嗯，今天也辛苦了。换我来替你揉揉肩吧？':'你也发现我今天心情很好了吗？'
 }
 function giftMemory(i){
  if(!relationLevel())return
+ if(i===3&&rememberedChoice(4,'wish')===1)return '我想用它系住那块木牌。你把自己的名字交给我保管了呀。'
+ if(i===4&&rememberedChoice(5,'truth')===0)return '我会把它戴去长廊的。有事情，我们就像约好的一样，当面说。'
+ if(i===6&&rememberedChoice(1,'plan')===0)return '让它坐在练习场的长椅上，专门提醒我休息，好不好？'
  if(i===4&&library.completed(5))return '还是那条长廊。下次我来接你，把围巾带上。'
  if(i===7&&collection.endings.includes(2))return '我把它和那张写着「我喜欢你」的照片放在一起。'
- if(i===0&&library.completed(0))return '一人一半吧。这样两边的袖子还是一样重。'
+ if(i===0&&rememberedChoice(0,'start')===0)return '一人一半吧。这样两边的袖子还是一样重。'
  if(i===5&&relationLevel()===5)return '婚礼的捧花已经压干了。这一枝放在它旁边，好吗？'
  if(i===2||i===5)return bondLines[relationLevel()][3]
 }
 function storyReply(text){
+ const shared=rememberConversation(text)
+ if(shared)return shared
+ if(relationLevel()===5&&/家庭日记|家里最近|上次在家/.test(text))return homeLastLine()||'我们还没写第一篇家庭日记呢。从明天的早饭开始，好吗？'
  if(/^(?:我们|咱们)(?:现在)?(?:算|是)?什么关系[呀呢吗？?]*$/.test(text))return ['我们刚刚在树下认识。','是约好再去看花的朋友呀。','是我遇到难事，也想说给你听的人。','我一想到你，心就跳得很快。','是恋人。今天也很喜欢你。','是家人，也是恋人。别忘了带家里的钥匙。'][relationLevel()]
  if(relationLevel()===5&&/^(我回来了|回家啦|早安|晚安)[！啊呀。]*$/.test(text))return text.startsWith('晚')?'晚安，明早一起去买刚烤好的面包。':text.startsWith('早')?'早安。今天早餐的照片，你来拍好不好？':'欢迎回家。你的拖鞋在我那双旁边。'
  if(!/记得|想起|回忆|相册|照片|还记不记得/.test(text))return
  for(const i of collection.tokens)if(text.includes(keepsakes[i][2]))return keepsakes[i][4]
  const chapter=[/初遇|樱花林|书签/,/庭院|练习|护手/,/海边|海岸|贝壳/,/南瓜|野餐|枫林/,/祭典|烟花|团扇/,/长廊|下雨|雨伞|可可/,/婚礼|结婚|婚戒/].findIndex(re=>re.test(text))
- if(chapter>=0)return library.hasCG(chapter)?episodes[chapter].memory:'相册里还没有这一页。等我们一起去过，再写下来吧。'
+ if(chapter>=0)return library.hasCG(chapter)?episodes[chapter].memory:library.completed(chapter)?'那一回没有留下特别照片。'+(rememberedScene(chapter)?.[0]||'有些片段，留在心里也很好。'):'相册里还没有这一页。等我们一起去过，再写下来吧。'
  if(/相册|照片|我们的回忆|还记得吗/.test(text))return library.hasCG(state.look)?episodes[state.look].memory:episodes[collection.cgs.at(-1)]?.memory
 }
 function sharedDays(){
@@ -4269,13 +4734,18 @@ function sharedDays(){
  note('物语的进展会改变问候和回应。好感度单独记录日常相处。')
  button('翻看纪念物',souvenirBook)
  if(relationLevel()===5){
-  for(const [title,t,...answers] of ourHome)button('婚后 · '+title,()=>{
-   panel(title);note(t)
-   for(const [choice,line] of answers)button(choice,()=>say(line,9))
-   button('返回',sharedDays)
+  note('家庭日记　'+collection.home.join('').length+' / 12　写完四组故事，重温第一个结婚纪念日。')
+  homeChapters.forEach((arc,k)=>{
+   const i=collection.home[k].length
+   button(i===arc.length?'日记 · '+arc[0][0]:'婚后 · '+arc[i][0],()=>homeEvent(k))
   })
+  if(collection.home.every(p=>p.length===3))button('第一个结婚纪念日',homePostscript)
  }else note('完成婚礼后的清晨，将开启婚后日常。')
- for(const k of collection.cgs)button(episodes[k].cg,()=>say(episodes[k].memory,9))
+ for(const k of chapterOrder){
+  const line=rememberedScene(k)
+  if(line)button('那一天 · '+places[episodes[k].place],()=>say(line[0],9))
+ }
+ for(const k of collection.cgs)button('相册 · '+episodes[k].cg,()=>say(episodes[k].memory,9))
  button('返回')
 }
 
@@ -4305,7 +4775,8 @@ function storyTree(back){
  const detail=k=>{
   const ep=episodes[k]
   sheet(ep.title,'treeSheet')
-  put(paper,'p','✿ 已读　◇ 未读　◎ 当前进度\n本次旅程的分歧点可以回溯，其他旅程的足迹只供查看。')
+  put(paper,'p','✿ 已读　◇ 未读　◎ 当前进度\n● 本次选择　✓ 其他路线曾选\n阅读时可回到本次旅程的分歧点。')
+  if(library.completed(k))put(paper,'p',library.hasCG(k)?'已收藏「'+ep.cg+'」':'特别照片线索 · '+photoPaths[k].hint)
   function visit(key,parent){
    const node=ep.nodes[key]
    const active=run?.k===k&&run.key===key
@@ -4319,10 +4790,21 @@ function storyTree(back){
     const id=[k,key,node.lines.length-1].join('.')
     node.choices.forEach(([t,to],i)=>{
      const picked=collection.picked.includes(id+'-'+i)
-     put(row,'p',(picked?'├ ✓ ':'├ ◇ ')+(picked||read.has(id)||active&&run.i===node.lines.length-1?t:'未探索选项'))
+     const here=run&&decisions(run,k,key)===i
+     const destination=ep.nodes[to],known=read.has(k+'.'+to+'.0')||run?.k===k&&run.key===to
+     const label=here||picked||read.has(id)||active&&run.i===node.lines.length-1?t:'未探索选项'
+     put(row,'p',(here?'├ ● ':picked?'├ ✓ ':'├ ◇ ')+label+(known&&destination.title!==node.title?' → '+destination.title:''))
     })
    }
-   if(node.end)put(row,'p',k===6?'→ 婚礼之后':chapterLinks[k].length?chapterLinks[k].map(n=>(collection.picked.includes('route.'+k+'.'+n)?'✓ ':'◇ ')+places[episodes[n].place]).join('　'):'→ 冬日回信')
+   if(node.end&&seen){
+    if(k===6)put(row,'p','→ 婚礼之后')
+    else if(chapterLinks[k].length){
+     const index=run?.path.indexOf(k)??-1
+     const next=index<0?undefined:run.path[index+1]
+     const links=index<0?chapterLinks[k]:routeChoices({k,path:run.path.slice(0,index+1)}).map(c=>c[1])
+     put(row,'p',links.map(n=>(next===n?'● ':collection.picked.includes('route.'+k+'.'+n)?'✓ ':'◇ ')+places[episodes[n].place]).join('　'))
+    }else put(row,'p','→ 冬日回信'+(extraEndings.some(e=>e.k===k&&collection.endings.includes(e.id))?' · 隐藏回信已发现':''))
+   }
   }
   // 按故事顺序展示，合流点只显示一次。
   const order=[],seen=new Set()
@@ -4344,7 +4826,7 @@ function storyTree(back){
   vnButton('返回足迹',()=>storyTree(back))
   paper.querySelector('.here')?.scrollIntoView({block:'center'})
  }
- if(run)put(paper,'p','第 '+run.round+' 周目　'+run.path.map(k=>places[episodes[k].place]).join(' → '))
+ if(run)put(paper,'p','第 '+run.round+' 周目　'+run.path.map(k=>places[episodes[k].place]).join(' → ')+(run.phase==='done'?' → '+endingNames[run.ending]:''))
  for(const group of [[0],[1,2],[4],[3,5],[6]]){
   const band=put(paper,'div','','treeBand')
   for(const k of group){
@@ -4447,20 +4929,31 @@ function naming(k){
  sheet(k===6?'再一次樱花盛开':'第七朵樱花')
  put(paper,'p','她应该怎么称呼你？')
  const input=put(paper,'input');input.maxLength=12;input.value=collection.name;input.placeholder='输入名字';input.ariaLabel='你的名字'
+ let prologue=2
+ if(k===6){
+  const unlocked=extraEndings.filter(e=>collection.endings.includes(e.id))
+  if(unlocked.length){
+   const select=put(paper,'select');select.ariaLabel='选择终章序幕'
+   for(const n of [2,...unlocked.map(e=>e.id)])put(select,'option','承接「'+endingNames[n]+'」').value=n
+   if(collection.auto?.phase==='done'&&unlocked.some(e=>e.id===collection.auto.ending))select.value=collection.auto.ending
+   select.onchange=()=>{prologue=Number(select.value)};select.onchange()
+  }
+ }
  const active=collection.auto&&collection.auto.phase!=='done'
  if(active)put(paper,'p','开始后将替换自动存档。想保留当前阅读位置，可以先把它存入书签。')
  function begin(){
   collection.name=input.value.trim()||'小夏'
-  beginRoute(k)
+  beginRoute(k,prologue)
  }
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)begin()}
  vnButton('翻开相册',begin,paper,'primary')
  if(active)vnButton('先存书签',()=>bookmarks(true))
  vnButton('返回',storyMenu)
 }
-function beginRoute(k){
+function beginRoute(k,prologue=2){
  if(k===6&&!canMarry())return
  const r={name:collection.name||'小夏',round:++collection.round,cycle:nextCycle(),k,i:0,love:0,trust:0,heart:0,history:[],forks:[],path:[k]}
+ if(k===6)r.prologue=collection.endings.includes(prologue)?prologue:2
  r.key=resolveScene(r,k,entries[k])
  resumeVN(r)
 }
@@ -4471,6 +4964,7 @@ function revisit(){
  vnButton('返回',storyMenu)
 }
 function resumeVN(r){
+ pendingMemory=null
  stopReading();paper.close();main.hidden=true;foyer.hidden=true;reader.hidden=false;reader.classList.remove('silent')
  runVN=normalizeRun(structuredClone(r));collection.name=r.name
  // 旧版书签可能停在原本必到的照片页，未满足条件时接到普通收尾。
@@ -4517,7 +5011,7 @@ function scheduleVN(){
 }
 function lineText(r){
  const [speaker,t,pose]=currentLine(r)
- return [speaker==='我'?r.name:speaker,t.replaceAll('{name}',()=>r.name),pose]
+ return [speaker==='我'?r.name:speaker,continuityText(r,t).replaceAll('{name}',()=>r.name),pose]
 }
 function keepLine(){
  const r=runVN
@@ -4564,6 +5058,7 @@ function advanceVN(){
  if(node.finish!==undefined){recordEnding(r,node.finish);paintVN();return}
  if(node.next)return moveTo(node.next)
  if(node.end){
+  recordChoices(r)
   collect('completed',r.k)
   if(node.special&&earnedPhoto(r)&&collect('cgs',r.k)){
    collection.dates[r.k]=Date.now()
@@ -4607,7 +5102,7 @@ function paintVN(){
  choices.replaceChildren()
  if(r.phase==='fork'){
   $('#who').textContent=node.special?'照片已入册 · '+ep.cg:'篇终 · '+ep.title
-  $('#sentence').textContent=(node.special?'纪念物「'+ep.token+'」已收藏。':'')+([3,5].includes(r.k)?'冬天到来时，我终于拿起笔。':'翻开下一页，你想和她去哪里？')
+  $('#sentence').textContent=(node.special?'纪念物「'+ep.token+'」已收藏。':'')+([3,5].includes(r.k)?outcomeText(r):'翻开下一页，你想和她去哪里？')
   showOptions(routeChoices(r))
  }else if(r.phase==='done'){
   $('#who').textContent='终 · '+endingNames[r.ending]
@@ -4660,8 +5155,9 @@ function openAlbum(){
   if(owned)thumb.style.backgroundImage='url("'+photos[k]+'")'
   put(btn,'span',owned?ep.cg:k===6?'隐藏终章':places[ep.place])
  }
- put(paper,'h3','结局　'+a.endings.length+' / 4')
- endingNames.forEach((t,i)=>put(paper,'p',(a.endings.includes(i)?'✿　':'◇　')+(i===3&&!a.endings.includes(i)?'？？？':t)))
+ put(paper,'h3','结局　'+a.endings.length+' / '+endingNames.length)
+ endingNames.forEach((t,i)=>put(paper,'p',(a.endings.includes(i)?'✿　':'◇　')+(i>=3&&!a.endings.includes(i)?'？？？':t)))
+ for(const extra of extraEndings)if(!a.endings.includes(extra.id)&&a.completed.includes(extra.k))put(paper,'p','隐藏结局线索 · '+extra.hint)
  if(!a.endings.includes(2))put(paper,'p','线索 · 让她开心、安心，也要表达心动。在枫林试着一起规划未来，在雨廊把想说的话当面说完。')
  vnButton('返回',()=>paper.close())
 }
@@ -4683,7 +5179,7 @@ function photoPage(k){
 }
 $('#daily').onclick=dailyMode;$('#novel').onclick=storyMenu;$('#album').onclick=openAlbum;$('#transfer').onclick=openBackup
 $('#settings').onclick=()=>{
- sheet('樱落时分 · V4.7.1')
+ sheet('樱落时分 · V4.7.4')
  readingSpeed()
  put(paper,'p','在「樱之物语」中遇见服装、场景和动作，再到「樱落时刻」自由组合。回溯或重玩可重新选择，在回忆手册查看特别照片线索。')
  put(paper,'p','旧版的好感度、聊天记忆和个人相册都会保留。换设备前请先导出存档。')
