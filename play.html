@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="color-scheme" content="only light"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>樱落时分 · 日向雏田</title>
 <div id="loading" style="position:fixed;inset:0;z-index:99;display:grid;place-content:center;text-align:center;background:linear-gradient(155deg,#fff2f5,#e7dff9);color:#834767;font:22px serif;letter-spacing:.16em">❀　樱落时分<div style="font:14px sans-serif;margin:20px">正在加载樱花林…</div></div>
-<meta name="sakura-release" content="25d2070cd3358fea">
+<meta name="sakura-release" content="499cf1b53b07df48">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#292035;color:#503956;font-family:system-ui;user-select:none}
 main{height:100vh;height:100dvh;max-width:620px;overflow:hidden;margin:auto;position:relative;isolation:isolate;--bottom:max(8px,env(safe-area-inset-bottom))}
@@ -65,6 +65,10 @@ em{animation:pulse 1s alternate infinite}
 #hero{overflow:visible;mask-image:none}
 #hero .poseArt{position:absolute;top:0;left:50%;translate:-50%;width:190%;height:95%;mask-image:linear-gradient(black 94%,transparent 99.6%);cursor:pointer}
 #hero .poseArt.wide{width:min(190%,111vw);height:auto;top:auto;bottom:4%}
+@media(orientation:portrait){
+ main:not(.chatting) #hero .poseArt:not(.wide){top:-2%;width:198%;height:99%}
+ main:not(.chatting) #hero .poseArt[data-look="4"],main:not(.chatting) #hero .poseArt[data-look="5"]{top:-3%;width:200%;height:100%}
+}
 @media(orientation:portrait){
  .chatting #hero.showPose{height:56%}
  .chatting #hero .poseArt.wide{top:0;bottom:auto}
@@ -215,8 +219,13 @@ dialog.saveTransfer{width:min(420px,92vw);max-height:88dvh;overscroll-behavior:c
 #vista{z-index:-1;background-size:cover;background-position:center 52%;background-color:#5d4b69}
 #reader.photoScene #vista{filter:blur(16px) brightness(.6);transform:scale(1.08)}
 #still{inset:0;width:100%;height:100%;object-fit:contain}
-#reader.photoScene:not(.silent) #still{height:calc(100% - 114px);object-position:center 52%}
+#reader.photoScene:not(.silent) #still{height:calc(100% - var(--line-h,126px) - 68px);object-position:center 52%}
 #reader.photoScene.decision:not(.silent) #still{height:calc(100% - 192px)}
+#reader.eventScene:not(.silent) #still{top:max(8px,env(safe-area-inset-top));height:calc(100% - var(--line-h,126px) - max(68px,env(safe-area-inset-bottom) + 58px));object-position:center}
+.moments.plates div{aspect-ratio:4/5;background-position:center 20%}
+@media(orientation:landscape) and (max-height:630px){
+ #reader.photoScene:not(.silent) #still{top:0;width:49%;height:100%}
+}
 #actor{left:50%;translate:-50%;bottom:12%;height:min(81%,165vw);mask-image:linear-gradient(#000 91%,transparent)}
 #actor.gesture{height:min(80%,145vw)}
 #actor.wide{height:min(78%,106vw)}
@@ -273,12 +282,16 @@ dialog.saveTransfer{width:min(420px,92vw);max-height:88dvh;overscroll-behavior:c
 #paper.enlarge{padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#17111f;border:0}
 #paper.enlarge>*:not(img){display:none}
 #paper.enlarge img{width:100%;height:100%;max-height:none;object-fit:contain;border:0;cursor:zoom-out}
+#paper.enlarge .dismiss{display:block;color:white;background:#21192caa;border-color:#fff6;z-index:2}
 dialog button.lockedCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#725b73!important;background:linear-gradient(135deg,#ebe0e7,#e1d9ea)!important;text-shadow:none!important;min-height:105px}
 .lockedCard svg{width:26px;stroke:currentColor;fill:none;stroke-width:1.5}
 dialog button.showClue{outline:2px solid #b56788}
 .collectionClue{color:#794367;text-align:center}
 .gestureList>div{display:flex;gap:10px;text-align:left;border-bottom:1px solid #e9dfea;padding:10px 0;font-size:13px}
 .gestureList strong{min-width:5em}
+.gestureList>div{align-items:center}
+.gestureList span{flex:1}
+dialog .gestureList button{width:auto;min-width:4em;font-size:13px;margin:0;padding:10px 8px}
 .gestureList .unknown{opacity:.7}
 [data-place="5"] #weather i{background:#e07932}
 @media(orientation:portrait){
@@ -292,6 +305,10 @@ dialog button.showClue{outline:2px solid #b56788}
  .front nav button span{font-size:20px}
  .front nav small{font-size:11px}
  #actor{bottom:16%}
+ #actor.gesture{height:min(76%,140vw);bottom:clamp(14%,calc(90% - 140vw),22%)}
+ #actor.gesture[data-look="4"],#actor.gesture[data-look="5"]{height:min(73%,131vw);bottom:clamp(18%,calc(91% - 131vw),24%)}
+ #actor.gesture[data-look="2"],#actor.gesture[data-look="6"]{height:min(77%,148vw);bottom:clamp(13%,calc(90% - 148vw),19%)}
+ #actor.wide{height:min(76%,108vw);bottom:clamp(14%,calc(85% - 108vw),28%)}
  #line{padding:22px 18px 15px;font-size:16px}
 }
 @media(max-height:630px){
@@ -328,7 +345,7 @@ dialog button.showClue{outline:2px solid #b56788}
   </nav>
   <div class="subnav"><button id="album">回忆手册</button><button id="transfer">存档管理</button><button id="settings">设置</button></div>
  </div>
- <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V4.7.4</div>
+ <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V4.8</div>
 </div>
 <div id="reader" hidden>
  <div id="vista"></div><img id="actor" alt=""><img id="still" hidden alt="">
@@ -364,7 +381,7 @@ dialog button.showClue{outline:2px solid #b56788}
 </div>
 <dialog></dialog><audio loop preload="none" src=""></audio></main>
 <dialog id="paper"></dialog>
-<script>const costumes=["./look0.webp?v=a1b2ad9fae115581","./look1.webp?v=50609b5e7e588221","./look2.webp?v=3cde8b7c842dea72","./look3.webp?v=462f4deceda053c9","./look4.webp?v=6ca4b0e6fe0a0011","./look5.webp?v=95027da7c847faf8","./look6.webp?v=fa5cd59515c99ebf"],placeImages=["./place0.webp?v=3c126bf47f24560a","./place1.webp?v=22ffd4d46acca495","./place2.webp?v=76da0a2f9f516807","./place3.webp?v=31c071fc6acadfb3","./place4.webp?v=9dc944f5acd60414","./place5.webp?v=39b2157a21de6818"],poseFiles=["./kimono1.webp?v=2efa02098e7e36f2","./kimono2.webp?v=afefedc59ac8e209","./kimono3.webp?v=8390e90639fa1dce","./kimono4.webp?v=f3a42b732b05633e","./kimono5.webp?v=b896fceaf9fecd8a","./kimono6.webp?v=0119b8bd60e5fbeb","./kimono7.webp?v=f35dbed8782b47a7","./kimono8.webp?v=7279c1179208a9b3","./ninja1.webp?v=fc103beea30fcea3","./ninja2.webp?v=92aae8ef162e4f69","./ninja3.webp?v=7fbc9f5994ab4601","./ninja4.webp?v=841b23c40671424c","./ninja5.webp?v=ba156c8c50e0bb64","./ninja6.webp?v=6f829913fdf6ef15","./ninja7.webp?v=7d63eeab0cc3e789","./ninja8.webp?v=ea9b7bd65348c92c","./dress1.webp?v=82bd1e0e195570ec","./dress2.webp?v=a4d96a4be6351a43","./dress3.webp?v=c96ac852845ef941","./dress4.webp?v=fcf0106aec9f5abf","./dress5.webp?v=0467c9d8ba22e0e9","./dress6.webp?v=87026ceed8c22c60","./dress7.webp?v=d91119077d83e25c","./dress8.webp?v=37a267a4a0f18974","./cape1.webp?v=b9772803cd37606e","./cape2.webp?v=46c1909361c4d23e","./cape3.webp?v=79e7710f1ccf98c7","./cape4.webp?v=3fbc2d267e92bf1c","./cape5.webp?v=7860df0caf9d1ca0","./cape6.webp?v=a74865935e47b282","./cape7.webp?v=efe715942bb4696c","./cape8.webp?v=94220b277ff295e3","./yukata1.webp?v=85651ac6be95e69a","./yukata2.webp?v=d276806d2de00412","./yukata3.webp?v=0b7f6ec7aba84014","./yukata4.webp?v=3806488d85d49270","./yukata5.webp?v=a3aa6e7df380ace2","./yukata6.webp?v=7c165bf7df213d8f","./yukata7.webp?v=f377a33f1d7593e5","./yukata8.webp?v=1cfc386a94dcd8cb","./knit1.webp?v=3f1252c8900903d1","./knit2.webp?v=0fb43789d7dd8283","./knit3.webp?v=91b006f2331ac8e0","./knit4.webp?v=512f37824edadf8e","./knit5.webp?v=1056c7e62b70c603","./knit6.webp?v=15b006c5f5ded6d6","./knit7.webp?v=e8d15197f61191ec","./knit8.webp?v=279390c15bc0e35f","./wedding1.webp?v=4fccfe551af81715","./wedding2.webp?v=155e464d79a49893","./wedding3.webp?v=d54f3c9bbcaa3f87","./wedding4.webp?v=a3ce012327da88b8","./wedding5.webp?v=5f65757a05cfed67","./wedding6.webp?v=bfc7f874153b4f88","./wedding7.webp?v=acbe2d385e3ec69a","./wedding8.webp?v=8501efcc6d95aae8"],photos=["./cg0.webp?v=c159c2716cfeb271","./cg1.webp?v=6fd5d210ae2444c2","./cg2.webp?v=cb7fb713dc77e8f4","./cg3.webp?v=117bc1dfed67ae29","./cg4.webp?v=1768a3da3d07bed7","./cg5.webp?v=bdc6b0e1f2d4f594","./cg6.webp?v=c8ae7430a5c4a685"],cover="./cover.webp?v=10e4f2a8844f3c97"
+<script>const costumes=["./look0.webp?v=a1b2ad9fae115581","./look1.webp?v=50609b5e7e588221","./look2.webp?v=3cde8b7c842dea72","./look3.webp?v=462f4deceda053c9","./look4.webp?v=6ca4b0e6fe0a0011","./look5.webp?v=95027da7c847faf8","./look6.webp?v=fa5cd59515c99ebf"],placeImages=["./place0.webp?v=3c126bf47f24560a","./place1.webp?v=22ffd4d46acca495","./place2.webp?v=76da0a2f9f516807","./place3.webp?v=31c071fc6acadfb3","./place4.webp?v=9dc944f5acd60414","./place5.webp?v=39b2157a21de6818"],poseFiles=["./kimono1.webp?v=2efa02098e7e36f2","./kimono2.webp?v=afefedc59ac8e209","./kimono3.webp?v=8390e90639fa1dce","./kimono4.webp?v=f3a42b732b05633e","./kimono5.webp?v=b896fceaf9fecd8a","./kimono6.webp?v=0119b8bd60e5fbeb","./kimono7.webp?v=f35dbed8782b47a7","./kimono8.webp?v=7279c1179208a9b3","./ninja1.webp?v=fc103beea30fcea3","./ninja2.webp?v=92aae8ef162e4f69","./ninja3.webp?v=7fbc9f5994ab4601","./ninja4.webp?v=841b23c40671424c","./ninja5.webp?v=ba156c8c50e0bb64","./ninja6.webp?v=6f829913fdf6ef15","./ninja7.webp?v=7d63eeab0cc3e789","./ninja8.webp?v=ea9b7bd65348c92c","./dress1.webp?v=82bd1e0e195570ec","./dress2.webp?v=a4d96a4be6351a43","./dress3.webp?v=c96ac852845ef941","./dress4.webp?v=fcf0106aec9f5abf","./dress5.webp?v=0467c9d8ba22e0e9","./dress6.webp?v=87026ceed8c22c60","./dress7.webp?v=d91119077d83e25c","./dress8.webp?v=37a267a4a0f18974","./cape1.webp?v=b9772803cd37606e","./cape2.webp?v=46c1909361c4d23e","./cape3.webp?v=79e7710f1ccf98c7","./cape4.webp?v=3fbc2d267e92bf1c","./cape5.webp?v=7860df0caf9d1ca0","./cape6.webp?v=a74865935e47b282","./cape7.webp?v=efe715942bb4696c","./cape8.webp?v=94220b277ff295e3","./yukata1.webp?v=85651ac6be95e69a","./yukata2.webp?v=d276806d2de00412","./yukata3.webp?v=0b7f6ec7aba84014","./yukata4.webp?v=3806488d85d49270","./yukata5.webp?v=a3aa6e7df380ace2","./yukata6.webp?v=7c165bf7df213d8f","./yukata7.webp?v=f377a33f1d7593e5","./yukata8.webp?v=1cfc386a94dcd8cb","./knit1.webp?v=3f1252c8900903d1","./knit2.webp?v=0fb43789d7dd8283","./knit3.webp?v=91b006f2331ac8e0","./knit4.webp?v=512f37824edadf8e","./knit5.webp?v=1056c7e62b70c603","./knit6.webp?v=15b006c5f5ded6d6","./knit7.webp?v=e8d15197f61191ec","./knit8.webp?v=279390c15bc0e35f","./wedding1.webp?v=4fccfe551af81715","./wedding2.webp?v=155e464d79a49893","./wedding3.webp?v=d54f3c9bbcaa3f87","./wedding4.webp?v=a3ce012327da88b8","./wedding5.webp?v=5f65757a05cfed67","./wedding6.webp?v=bfc7f874153b4f88","./wedding7.webp?v=acbe2d385e3ec69a","./wedding8.webp?v=8501efcc6d95aae8"],photos=["./cg0.webp?v=c159c2716cfeb271","./cg1.webp?v=6fd5d210ae2444c2","./cg2.webp?v=cb7fb713dc77e8f4","./cg3.webp?v=117bc1dfed67ae29","./cg4.webp?v=1768a3da3d07bed7","./cg5.webp?v=bdc6b0e1f2d4f594","./cg6.webp?v=c8ae7430a5c4a685"],cover="./cover.webp?v=10e4f2a8844f3c97",momentFiles=["./petals.webp?v=e1eab14e9fc6a236","./tea.webp?v=c125fcc47bec91c4","./tide.webp?v=476449db6db7433e","./lantern.webp?v=28b154403543bb8b","./nap.webp?v=5b3428dd23332083","./shelter.webp?v=ff6ce753bb02efb7","./promise.webp?v=0c7f25167c03e0c4","./breakfast.webp?v=3ff2ca95feb02e9b"]
 const intro=['啊……你来了。','我刚才在数，这一枝上还剩多少花苞。','数到第七朵的时候，就听见了你的脚步声。','嗯，我听得出来的。','要不要……一起走到小路那头？']
 const outfits=['花信 · 白和服','初晴 · 忍者服','微风 · 连衣裙','秋实 · 小红帽','花火 · 浴衣','初雪 · 毛衣','永约 · 婚纱']
 const special=[
@@ -785,6 +802,7 @@ const keepsakeId=r=>keepsakes.findIndex(([k,key])=>r.k===k&&r.key===key)
 const artworkKey=(k,id)=>k+'.'+id
 const poseNameVN=(k,id)=>id===8?signatures[k].name:kimono[id].name
 function storyArt(k,id){
+ if(/^m[0-7]$/.test(id))return momentFiles[Number(id[1])]
  return id==='cg'?photos[k]:id==='empty'?'':id?poseFiles[k*8+id-1]:costumes[k]
 }
 function previousChoice(r,f){
@@ -2605,6 +2623,7 @@ sceneVN(5,'confirmed','终于发出的那封信',`
 `,'act1',{when:r=>r.path.includes(1),skip:'act1'})
 // 已经知道带班安排时，避免把它当作第一次得知的消息。
 function continuityText(r,t){
+ if(r.k===6&&r.key==='answer'&&r.i===5&&chose(6,'ringplan',1)(r))return '她笑着吸了吸鼻子。我这才敢把手伸向戒指。刚才开盒子时，我紧张得把开口找了两遍。'
  if(r.k===6&&r.key==='key'&&r.prologue===5){
   if(r.i===0)return '确认关系的第二天，我照旧在六点多醒来。昨天我们一起坐车回了村。放在窗台上的两张车票，被风吹得轻轻作响。'
   if(r.i===9)return '是不是昨天把回程的车票也交给我了？'
@@ -2713,6 +2732,63 @@ arrival(6,'redLight','最后一卷胶片',`
 旁在那盏红灯下面，我们终于谈妥了从星期一到星期天的事。
 `,r=>r.prologue===4,beforeWedding)
 
+// 每幅事件图对应相同节点中一段连续台词。最后一句读完才入册，旧档沿用已读记录。
+const moments=[
+ [0,'shoulder',3,7,'两片花瓣','第二次旅行起，留心肩头的花瓣。','你给它点上眼睛的时候，我真的看见它游了一下。'],
+ [1,'rest',7,9,'半杯茶的课间','给练习场上的老师放一刻钟假。','那半杯茶，我们居然也能分得刚刚好。'],
+ [2,'fingers',0,6,'潮线以外','浪打过来时，牵着她跑过小木桩。','我看见路牌了。可是，还想跟你再走一会儿。'],
+ [4,'signal',0,4,'人潮中的暗号','初遇时约定一个能在人群里认出彼此的暗号，再赴祭典。','那么多人里，我一举手，你就看见我了。'],
+ [3,'lean',4,7,'没按下的快门','在枫林里分一块派，陪她歇一会儿。','我只想闭一会儿眼睛。醒来，你还在我身边。'],
+ [5,'embrace',1,5,'先别松手','长廊里先听她说完，再问她的心意。','明明是两颗扣子勾住了。你脸红得比我还厉害。'],
+ [6,'tree',9,10,'数到第七朵','在终章，带着戒盒回到初遇的地方。','那一声快门响得早了一点。还好，我们谁也没忘记后来的话。'],
+ [6,'morning',4,16,'在家','读完婚礼后第一顿早饭的故事。','两把钥匙，两副碗筷。今天开始，早安可以当面说啦。']
+]
+function momentAt(r){
+ return moments.findIndex(([k,key,from,to])=>r.k===k&&r.key===key&&r.i>=from&&r.i<=to)
+}
+function seenMoment([k,key,,end]){
+ return collection.read.includes([k,key,end].join('.'))
+}
+function momentBook(back=openAlbum){
+ sheet('四季拾光','albumSheet')
+ put(paper,'p','已珍藏 '+moments.filter(seenMoment).length+' / '+moments.length+'　·　读完相应片段即可收藏。')
+ const grid=put(paper,'div','','plates moments')
+ for(const [id,entry] of moments.entries()){
+  const [k,,,,title,hint,quote]=entry,has=seenMoment(entry)
+  const btn=vnButton('',()=>{
+   sheet(has?title:'尚未遇见')
+   if(has){
+    const img=put(paper,'img');img.src=momentFiles[id];img.alt=title;img.className='postcard'
+    img.onclick=()=>paper.classList.toggle('enlarge')
+    put(paper,'p','「'+quote+'」')
+    const link=put(paper,'a','保存插画');link.href=img.src;link.download=title+'.webp'
+    if(!main.hidden)vnButton('和她聊起这一天',()=>{paper.close();say(quote,9)})
+   }else put(paper,'p',hint)
+   vnButton('返回拾光',()=>momentBook(back))
+  },grid)
+  const thumb=put(btn,'div',has?'':'未遇见')
+  if(has)thumb.style.backgroundImage='url("'+momentFiles[id]+'")'
+  put(btn,'span',has?title:k===6?'隐藏终章':places[episodes[k].place])
+ }
+ vnButton('返回',back)
+}
+function storyImage(r){
+ const id=momentAt(r)
+ if(id>=0)return 'm'+id
+ if(r.k===6&&r.key==='answer'&&chose(6,'ringplan',1)(r)&&r.i<=5)return 'm6'
+ const [speaker,,pose,cue]=currentLine(r)
+ if(pose!==0||cue||!r.i||speaker==='雏田'||speaker==='雏田 · 心声')return pose
+ // 短答期间保留刚才的动作。只取本场景明示的动作，旁白空镜与插画都不会跨越。
+ const lines=pageNode(r).lines
+ for(let i=r.i-1;i>=Math.max(0,r.i-2);i--){
+  const [who,,prev]=lines[i]
+  if(momentAt({...r,i})!==-1||typeof prev!=='number')break
+  if(prev)return prev
+  if(who!=='我')break
+ }
+ return pose
+}
+
 const novelKey='sakura.novel.1'
 const endingNames=['依然是朋友','错过的花期','明年的樱花','往后的每一个春天','第八张底片','始发站见']
 const pageId=r=>[r.k,r.key,r.i].join('.')
@@ -2728,7 +2804,7 @@ function validateNovel(d){
    episodes[k].nodes[id].choices&&int(index,episodes[k].nodes[id].choices.length-1))
  const validRun=r=>r===null||validPage(r)&&int(r.round,1e6)&&int(r.time,8640000000000000)&&
   (r.cycle===undefined||int(r.cycle,4)&&r.cycle>0)&&
-  (r.gallery===undefined||list(r.gallery,1600,v=>v===null||typeof v==='string'&&/^[0-6]\.(?:[0-8]|cg|empty)$/.test(v)))&&
+  (r.gallery===undefined||list(r.gallery,1600,v=>v===null||typeof v==='string'&&/^[0-6]\.(?:[0-8]|cg|empty|m[0-7])$/.test(v)))&&
   ['love','heart','trust'].every(k=>int(r[k],100))&&typeof r.name==='string'&&r.name.length<=16&&
   list(r.path,12,k=>int(k,6))&&list(r.history,1600,x=>list(x,2,key)&&x.length===2)&&
   [undefined,2,4,5].includes(r.prologue)&&[undefined,'fork','done'].includes(r.phase)&&(r.phase!=='done'||int(r.ending,endingNames.length-1))&&
@@ -2872,7 +2948,7 @@ const surface=buffer.getContext('2d')
 const sprites=costumes.map(()=>new Image())
 const defs=$('#filters').content.querySelector('defs').outerHTML
 const overlays=new Map()
-let frame=0,photo=null
+let frame=0,paintedFrame=0,photo=null
 function loadLook(k){
  if(!ownsLook(k))k=0
  const img=sprites[k]
@@ -2893,18 +2969,30 @@ function renderFace(markup){
   surface.drawImage(base,0,0)
   if(layer)surface.drawImage(layer,128,96,288,192)
   paint(performance.now())
+  paintedFrame=id
   if(photo)photo.redraw()
  }
  if(overlays.has(markup))return draw(overlays.get(markup))
  const layer=new Image()
  layer.onload=()=>{
-  if(overlays.size>=24)overlays.delete(overlays.keys().next().value)
+  if(overlays.size>=12)overlays.delete(overlays.keys().next().value)
   overlays.set(markup,layer);draw(layer)
  }
  layer.onerror=()=>draw()
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="576" height="384" viewBox="128 96 288 192">'+defs+markup+'</svg>'
+ // 局部画在同一张高分辨率图层，眼角不能涂到两侧的鬓发上。
+ const clip='<clipPath id="cheek"><path d="'+faceEdges[state.look]+'"/></clipPath>'
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="864" height="576" viewBox="128 96 288 192">'+defs+clip+'<g clip-path="url(#cheek)">'+markup+'</g></svg>'
  layer.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
 }
+const faceEdges=[
+ 'M198 112 Q195 171 205 227 L216 282 H292 L341 169 V112Z',
+ 'M179 112 Q182 181 188 210 L204 281 H311 L326 203 L331 112Z',
+ 'M239 112 Q225 206 228 267 L301 286 L335 242 L366 196 L326 112Z',
+ 'M189 100 Q191 161 198 187 L211 250 H294 L312 171 L316 100Z',
+ 'M199 110 Q199 198 204 220 L222 281 H314 L331 204 L334 110Z',
+ 'M184 110 Q186 194 190 220 L207 281 H302 L322 200 L326 110Z',
+ 'M189 105 Q191 166 195 198 L209 262 H304 L325 173 L326 105Z'
+]
 // 每套立绘都用自己的眼眶轮廓。坐标基于三倍局部图，保留原画眉毛和刘海投影。
 const lids=[
  [155,125,
@@ -2943,7 +3031,7 @@ function brows(angry){
    const distance=dy*Math.cos(a)-dx*Math.sin(a)
    const falloff=Math.min(1,Math.max(0,(distance+12)/20))
    const weight=Math.max(0,1-(dx/83)**2-(dy/55)**2)**2*falloff*falloff*(3-2*falloff)
-   const down=angry?9:-4,side=angry?dir*3:0
+   const down=angry?12:-5,side=angry?dir*4:0
    const sx=k-weight*(side*Math.cos(a)-down*Math.sin(a))
    const sy=j-weight*(side*Math.sin(a)+down*Math.cos(a))
    const X=Math.floor(sx),Y=Math.floor(sy),fx=sx-X,fy=sy-Y
@@ -2962,12 +3050,12 @@ function brows(angry){
 }
 // 从外眼角向内眼角绘制，按头部角度和远近眼宽度映射。
 const lidShapes={
-  smile: [15,'M-13 -9 Q-2 -1 14 -10 C46 -32 96 -29 129 3 C93 -18 58 -17 20 -1 Q0 7 -13 -9Z',
-    'M12 -5 Q3 -10 0 -20 Q9 -11 24 -9 M26 -10 Q16 -14 14 -23 Q23 -16 38 -13'],
-  soft: [20,'M-12 -10 Q0 -1 15 -6 C55 -19 93 -17 132 1 Q81 -10 25 3 Q2 8 -12 -10Z',
-    'M13 0 Q1 -6 -2 -17 Q9 -7 23 -4 M27 -3 Q16 -8 14 -17 Q23 -9 41 -7'],
-  sleepy: [17,'M-6 -8 C20 1 72 8 129 -2 C94 10 49 12 15 5 Q1 2 -6 -8Z',
-    'M17 3 Q6 -1 3 -11 Q11 -3 26 1 M31 5 Q20 1 17 -7 Q26 0 42 3'],
+  smile: [17,'M-9 -10 Q1 -4 13 -11 C49 -33 99 -29 129 6 C87 -22 49 -18 21 -2 Q2 7 -9 -10Z',
+    'M10 -4 Q2 -10 1 -22 Q10 -12 21 -10 M24 -9 Q15 -14 14 -25 Q21 -16 36 -14 M36 -15 Q28 -19 28 -26 Q35 -20 46 -18'],
+  soft: [19,'M-8 -10 Q1 -3 16 -8 C49 -24 102 -19 130 5 C94 -11 57 -14 23 1 Q2 8 -8 -10Z',
+    'M14 -2 Q4 -8 3 -20 Q10 -11 22 -6 M26 -6 Q16 -10 16 -20 Q24 -12 37 -11 M39 -11 Q31 -14 30 -20 Q37 -15 47 -14'],
+  sleepy: [15,'M-8 -13 C14 1 79 10 128 -3 C98 13 46 13 13 3 Q0 -1 -8 -13Z',
+    'M15 2 Q5 2 0 -7 Q10 -2 22 -2 M21 3 Q15 9 10 9 Q15 6 15 0 M34 5 Q28 10 24 10 Q28 7 29 2 M50 8 L44 12 L46 6'],
   rest: [13,'M-13 -15 C19 0 72 17 131 -3 C101 16 48 23 10 4 Q-6 -3 -13 -15Z',
     'M19 5 Q3 -2 0 -17 Q11 -3 31 3 M34 9 Q18 3 15 -10 Q25 0 48 6']
 }
@@ -2995,12 +3083,12 @@ function eyelids(){
  const [drop,lash,tips]=({2:lidShapes.smile,8:lidShapes.sleepy,9:lidShapes.soft,10:lidShapes.smile,12:lidShapes.soft})[mood]||lidShapes.rest
  if(mood===10&&!blink)pair.pop()
  return `<g transform="translate(${x} ${y}) scale(.33333333)">${pair.map(([mask,u,v,a,s],i)=>`
- <path d="${mask}" fill="${skinTone(i)}" stroke="${skinTone(i)}" stroke-width="9" stroke-linejoin="round" style="filter:blur(3px)"/>
+ <path d="${mask}" fill="${skinTone(i)}" stroke="${skinTone(i)}" stroke-width="12" stroke-linejoin="round" style="filter:blur(4px)"/>
  <g transform="translate(${u} ${v}) rotate(${a}) scale(${s} 1)">
- <g transform="translate(0 ${drop}) scale(1 .88)">
+ <g transform="translate(0 ${drop}) scale(1 .96)">
  <path d="${lash}" fill="#a2595b" opacity=".22" transform="translate(0 -7) scale(1 1.55)" filter="url(#soft)"/>
- <path d="M28 -22 Q66 -33 103 -23 Q66 -29 28 -22" fill="#8b5752" opacity="${[8,9,12].includes(mood)?.17:.3}"/>
- <path d="${lash}" fill="#34212a"/>
+ <path d="${lash}" transform="translate(8 -13) scale(.85 .55)" fill="#925856" opacity=".17"/>
+ <path d="${lash}" fill="#271924"/>
  <path d="${tips}" fill="#30212b" opacity=".92"/>
  </g>
  </g>`).join('')}</g>`
@@ -3011,10 +3099,10 @@ function mouthArt(m){
  if(!speaking&&mood===1)return ''
  const outlines=[
   'M-11 0 Q-1 1.5 11 0','',
-  'M-17 -4 Q0 1 17 -4 C11 13 -10 13 -17 -4Z',
+  'M-16 -4 Q0 -.8 16 -4 C10 11 -10 11 -16 -4Z',
   'M-11 -1 Q-2 4 11 -1','M-8 1 Q-3 -1 0 0 T8 1',
   'M-5 1 C-5 -6 5 -6 5 1 C5 8 -5 8 -5 1Z',
-  'M-10 2 Q-5 2 0 0 Q4 -1 10 1','M-10 2 Q-1 -3 10 2',
+  'M-10 1 Q-4 1 0 -.8 Q4 1 10 1','M-10 2 Q0 -3 10 2',
   'M-11 0 Q0 2 11 0','M-15 -2 Q-1 7 15 -2',
   'M-14 -2 Q0 7 14 -2','M-7 0 Q0 -2 7 0 Q0 5 -7 0Z','M-12 -1 Q0 5 12 -1'
  ]
@@ -3023,10 +3111,11 @@ function mouthArt(m){
  const path=small?'M-9 0 Q0 -1 9 0 C5 7 -5 7 -9 0Z':outlines[mood]
  const color=smile||small||mood===5?'url(#lip)':'none'
  return `<g transform="translate(${x} ${y}) rotate(${angle})">
- <ellipse rx="23" ry="5" fill="${skinTone(2)}" stroke="${skinTone(2)}" stroke-width="4" style="filter:blur(1.4px)"/>
+ <ellipse rx="22" ry="6" fill="${skinTone(2)}" stroke="${skinTone(2)}" stroke-width="5" style="filter:blur(1.6px)"/>
  <g transform="scale(${scale} ${scale*(smile&&speaking ? .76 : 1)})">
  <path d="${path}" fill="${color}" stroke="#70433f" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
- ${smile?'<path d="M-13 -2.3 Q0 1 13 -2.3 L11 -.7 Q0 2 -11 -.7Z" fill="#ffede5"/><path d="M-9 5 Q0 1 9 5 Q0 12 -9 5" fill="#e38c89"/>':''}
+ ${smile?'<path d="M-13 -3 Q0 -.6 13 -3 L11 -1 Q0 1 -11 -1Z" fill="#ffede5"/><path d="M-8 4 Q0 1 8 4 Q0 9 -8 4" fill="#e38c89"/>':''}
+ ${small||smile?'':'<path d="M-6 6 Q0 8 6 6 Q0 10 -6 6" fill="#a46566" opacity=".28"/>'}
  </g></g>`
 }
 function face(){
@@ -3231,7 +3320,7 @@ $('#sound').onclick=()=>{
 }
 $('#more').onclick=()=>{
  if(busy)return
- panel('樱落时刻 · V4.7.4')
+ panel('樱落时刻 · V4.8')
  button('返回标题',goTitle)
  button('回忆手册',openAlbum)
  button('存档管理',openBackup)
@@ -3272,6 +3361,25 @@ const signatures=[
  {name:'展示婚戒',trigger:/^(婚戒|看看戒指|展示婚戒)$/,line:'你看，戒指上有一朵很小的樱花。'}
 ]
 function signature(){return signatures[state.look]}
+// 服装的标志动作之后，接上与道具相符的手势。只使用已在物语中见过的动作。
+const costumeScenes=[
+ [[5,'左边两块樱饼，右边一台相机。你猜，哪边沉？'],[3,'分你一块。现在右边沉啦。'],[2,'那另一块，也只好拜托你了。']],
+ [[5,'刚才那一下，知道我在哪儿停住的吗？'],[3,'在这里。指尖刚好能碰到你的手心。'],[1,'嗯……今天好像有点分心。']],
+ [[6,'这阵风呀，上回把发带吹进了海里。'],[3,'下次浪来的时候，也牵着我一起跑吧。'],[2,'这次我会看清路牌的。大概。']],
+ [[5,'假如把南瓜做成派，第一刀从哪里切呢？'],[3,'给你这一半。我悄悄多放了一颗栗子。'],[1,'我想听听，你吃第一口的时候会说什么。']],
+ [[7,'隔着人群看见我，就这样向我挥手。'],[4,'不许再说我像在赶蚊子了。'],[2,'好啦。就算你只眨一下眼睛，我也认得出来。']],
+ [[3,'手还是凉的吗？给我暖一下。'],[5,'你猜杯子底下画了什么？'],[2,'一朵小花。喝完最后一口才开。']],
+ [[3,'另一半呢？让我看看你的手。'],[1,'原来只要靠得这样近，两朵花就能合在一起。'],[2,'好像每次牵手，都会再开一次。']]
+]
+function poseScript(key){
+ if(key!=='cloth'||!ownsPose(8))return sequences[key]
+ const script=[[8,signature().line]]
+ for(const line of costumeScenes[state.look]){
+  if(!ownsPose(line[0]))break
+  script.push(line)
+ }
+ return script
+}
 // 新图每格按预览宽度 130 标记双眼中心、主要手势和可点击的道具。
 const anchors=[
  null,
@@ -3338,6 +3446,7 @@ async function setPose(id,ready){
   const image=await loadPose(id)
   if(request!==poseRequest||state.look!==look||photo||main.hidden||!ownsPose(id))return
   poseLayer.classList.toggle('wide',!look&&id===8)
+  poseLayer.dataset.look=look
   poseLayer.width=image.naturalWidth;poseLayer.height=image.naturalHeight
   ink.drawImage(image,0,0)
   activePose=id;hero.classList.add('showPose');poseLayer.style.opacity=1
@@ -3363,9 +3472,10 @@ function poseZone(pos){
 }
 function poseStory(key,index=0){
  clearTimeout(reset)
- const [id,original]=sequences[key][index]
+ const script=poseScript(key)
+ const [id,original]=script[index]
  const text=index===0&&touchMemory(key)||original
- const after=sequences[key][index+1]
+ const after=script[index+1]
  if(!ownsPose(id)){
   // 同一段里可能只见过个别动作。其余台词留在站姿，避免说出尚未出现的动作。
   clearPose();sequence={key,index}
@@ -3382,7 +3492,7 @@ function poseStory(key,index=0){
 function nextPose(){
  if(!sequence)return false
  const {key,index}=sequence
- if(sequences[key][index+1])poseStory(key,index+1)
+ if(poseScript(key)[index+1])poseStory(key,index+1)
  else{clearPose();showMood(1)}
  return true
 }
@@ -3408,7 +3518,7 @@ function welcomePose(){
 function poseGuide(){
  const unlocked=kimono.slice(1).filter((_,i)=>ownsPose(i+1)).length
  panel(outfits[state.look].split(' · ')[1]+' · 动作 '+unlocked+' / 8')
- note('在「樱之物语」里遇见新姿态后，就能在这里重温。每套服装单独收集，默认站姿可以随时切换表情。')
+ note('轻点已收集的动作即可重温。最后一项是这套衣服的专属小故事。')
  const prompts=['摸摸头','笑一个','牵手','你生气了吗','你猜','整理头发','挥挥手','看看衣服']
  const grid=box('gestureList')
  for(let i=1;i<=8;i++){
@@ -3418,6 +3528,13 @@ function poseGuide(){
   name.textContent=poseInfo(i).name
   cue.textContent=ready?'聊天说「'+prompts[i-1]+'」':library.hint('pose',state.look,i)
   row.append(name,cue);grid.append(row)
+  if(ready)button(i===8?'小故事':'重温',()=>{
+   if(!ownsPose(i))return
+   clearTimeout(reset);clearPose()
+   if(i===8)return poseStory('cloth')
+   const lines=['','看着我这么久，我有点不好意思……','一想到刚才的事，就忍不住想笑。','把手给我。我们一起走。','我可还没答应原谅你哦。','嗯？怎么突然这么看着我？','这样就不会挡住眼睛了。','在这里！我看见你了。']
+   setPose(i,()=>say(lines[i],poseInfo(i).m,true))
+  },row)
  }
  note('轻点人物或对话框推进，长按手可以邀请牵手。拍照时动作立绘保留原画表情。')
  button('返回')
@@ -4733,6 +4850,7 @@ function sharedDays(){
  panel('共同回忆 · '+relationNames[relationLevel()])
  note('物语的进展会改变问候和回应。好感度单独记录日常相处。')
  button('翻看纪念物',souvenirBook)
+ button('四季拾光 · 事件插画',()=>momentBook(()=>{paper.close();sharedDays()}))
  if(relationLevel()===5){
   note('家庭日记　'+collection.home.join('').length+' / 12　写完四组故事，重温第一个结婚纪念日。')
   homeChapters.forEach((arc,k)=>{
@@ -4888,7 +5006,7 @@ function sheet(title,cls=''){
  stopReading()
  paper.className=cls;paper.replaceChildren()
  put(paper,'h2',title)
- vnButton('×',()=>paper.close(),paper,'dismiss').ariaLabel='关闭'
+ vnButton('×',()=>{if(paper.classList.contains('enlarge'))paper.classList.remove('enlarge');else paper.close()},paper,'dismiss').ariaLabel='关闭'
  if(!paper.open)paper.showModal()
  paper.scrollTop=0
 }
@@ -5015,7 +5133,9 @@ function lineText(r){
 }
 function keepLine(){
  const r=runVN
- r.gallery[r.history.length]=artworkKey(appearance(r).look,currentLine(r)[2])
+ r.gallery[r.history.length]=artworkKey(appearance(r).look,storyImage(r))
+ const event=momentAt(r)
+ if(event>=0&&moments[event][3]===r.i&&!seenMoment(moments[event]))notifyVN('四季拾光　'+moments[event][4])
  r.history.push(lineText(r).slice(0,2));collect('read',pageId(r))
 }
 function moveTo(key,k=runVN.k){
@@ -5071,7 +5191,7 @@ function advanceVN(){
 }
 function paintVN(){
  const r=runVN,ep=episodes[r.k],node=pageNode(r)
- const [speaker,line,pose]=lineText(r)
+ const [speaker,line]=lineText(r),pose=storyImage(r)
  const {look,place}=appearance(r)
  const rewards=[]
  if(pose!=='empty'&&collect('looks',look))rewards.push(outfits[look].split(' · ')[1])
@@ -5080,23 +5200,38 @@ function paintVN(){
  if(rewards.length)notifyVN('日常已解锁　'+rewards.join(' · '))
  wasRead=collection.read.includes(pageId(r))
  $('#chapter').textContent=node.title||ep.title
- const pic=pose==='cg',actor=$('#actor'),still=$('#still')
- if(pic)$('#toast').hidden=true
- const vista=$('#vista'),scene=pic?'photo'+r.k:String(place)
+ const event=/^m[0-7]$/.test(pose),pic=pose==='cg'||event,actor=$('#actor'),still=$('#still')
+ reader.classList.toggle('eventScene',event)
+ if(pic&&!event)$('#toast').hidden=true
+ const art=pic?still:actor,src=storyArt(look,pose)
+ const vista=$('#vista'),scene=event?pose:pic?'photo'+r.k:String(place)
  if(vista.dataset.scene!==scene){
   vista.dataset.scene=scene
-  vista.style.backgroundImage=pic?'url("'+photos[r.k]+'")':bgFor(place)
+  vista.style.backgroundImage=pic?'url("'+src+'")':bgFor(place)
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&modeVN!=='fast')vista.animate([{opacity:.38},{opacity:1}],{duration:380})
  }
  reader.classList.toggle('photoScene',pic);actor.hidden=pic||pose==='empty';still.hidden=!pic
- const art=pic?still:actor,src=storyArt(look,pose)
- if(src&&art.getAttribute('src')!==src)art.src=src
- const following=node.lines[r.i+1]?.[2]
- if(following&&following!=='empty'&&following!==pose){
+ if(src&&(art.getAttribute('src')!==src||art.complete&&!art.naturalWidth)){
+  art.onerror=()=>{
+   if(art.hidden||reader.hidden||art.getAttribute('src')!==src)return
+   art.onerror=null
+   if(pic){
+    still.hidden=true;actor.hidden=false
+    reader.classList.remove('photoScene','eventScene')
+    vista.dataset.scene='';vista.style.backgroundImage=bgFor(place)
+   }
+   actor.onerror=null;actor.className='';actor.src=costumes[look]
+   notifyVN('插画暂未载入，可在设置里检查离线资源。')
+  }
+  art.src=src
+ }
+ const following=node.lines[r.i+1]&&storyImage({...r,i:r.i+1})
+ if(following!==undefined&&following!=='empty'&&following!==pose){
   const warm=new Image()
   warm.src=storyArt(look,following)
  }
  actor.className=(pose===8&&!look?'wide':pose?'gesture':'')+(currentLine(r)[3]==='!'?' closeup':'')
+ actor.dataset.look=look
  $('#who').textContent=speaker==='旁白'?'物语':speaker
  $('#sentence').textContent=line
  choices.replaceChildren()
@@ -5134,7 +5269,7 @@ function recap(){
   vnButton('画面',e=>{
    const prev=line.querySelector('img')
    if(prev)return prev.remove()
-   const img=put(line,'img');img.className='postcard';img.src=storyArt(+k,p==='cg'?p:+p)
+   const img=put(line,'img');img.className='postcard';img.src=storyArt(+k,isNaN(p)?p:+p)
   },line,'sceneThumb')
  })
  if(!runVN.phase)put(paper,'p',lineText(runVN).slice(0,2).join('　'))
@@ -5145,6 +5280,7 @@ function openAlbum(){
  const a=collection
  put(paper,'p','服装 '+a.looks.length+'/7　场景 '+a.places.length+'/7　姿态 '+a.poses.length+'/56　照片 '+a.cgs.length+'/7')
  vnButton('纪念物　'+(a.cgs.length+a.tokens.length)+' / 18　·　'+relationNames[relationLevel()],souvenirBook)
+ vnButton('四季拾光　'+moments.filter(seenMoment).length+' / '+moments.length+'　·　事件插画',()=>momentBook())
  vnButton('剧情树 · 四季足迹',()=>storyTree(openAlbum))
  if(allSouvenirs())vnButton('致翻到最后一页的你',thankYou,paper,'primary')
  const grid=put(paper,'div','','plates')
@@ -5179,7 +5315,7 @@ function photoPage(k){
 }
 $('#daily').onclick=dailyMode;$('#novel').onclick=storyMenu;$('#album').onclick=openAlbum;$('#transfer').onclick=openBackup
 $('#settings').onclick=()=>{
- sheet('樱落时分 · V4.7.4')
+ sheet('樱落时分 · V4.8')
  readingSpeed()
  put(paper,'p','在「樱之物语」中遇见服装、场景和动作，再到「樱落时刻」自由组合。回溯或重玩可重新选择，在回忆手册查看特别照片线索。')
  put(paper,'p','旧版的好感度、聊天记忆和个人相册都会保留。换设备前请先导出存档。')
