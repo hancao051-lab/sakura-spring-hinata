@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="color-scheme" content="only light"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>樱落时分 · 日向雏田</title>
 <div id="loading" style="position:fixed;inset:0;z-index:99;display:grid;place-content:center;text-align:center;background:linear-gradient(155deg,#fff2f5,#e7dff9);color:#834767;font:22px serif;letter-spacing:.16em">❀　樱落时分<div style="font:14px sans-serif;margin:20px">正在加载樱花林…</div></div>
-<meta name="sakura-release" content="2ab5d5bcaf348c52">
+<meta name="sakura-release" content="f76f10d511c7eb25">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#292035;color:#503956;font-family:system-ui;user-select:none}
 main{height:100vh;height:100dvh;max-width:620px;overflow:hidden;margin:auto;position:relative;isolation:isolate;--bottom:max(8px,env(safe-area-inset-bottom))}
@@ -325,7 +325,7 @@ dialog button.showClue{outline:2px solid #b56788}
   </nav>
   <div class="subnav"><button id="album">回忆手册</button><button id="transfer">存档管理</button><button id="settings">设置</button></div>
  </div>
- <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V4.7</div>
+ <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V4.7.1</div>
 </div>
 <div id="reader" hidden>
  <div id="vista"></div><img id="actor" alt=""><img id="still" hidden alt="">
@@ -2343,6 +2343,143 @@ sceneVN(5,'hesitate1','写了又折起的信',`
 旁我把信带回去，放进了抽屉。我以为自己只是晚了一天。
 `,'ending1',beforeWedding)
 
+// 只检查当前书签所属时间线。重访或回溯不会把手册里别的周目的答案拼进来。
+const photoPaths=[
+ {needs:[['album',1],['frame',0]],hint:'让她教你拿稳相机，再给她一个可以安心看着的人。'},
+ {needs:[['act1',1],['act2',1]],hint:'听听小时候的她最想听到什么，最后让她自己决定要不要借力。'},
+ {needs:[['ice',1],['act2',0]],hint:'和她交换一个秘密，浪来的时候别松手。'},
+ {needs:[['home',0],['act2',0]],hint:'把两把椅子并排放到窗下，把写着名字的派分着吃。'},
+ {needs:[['wish',1],['act2',0]],hint:'把彼此的木牌交换保管，烟花响过后，坦白自己只听清了哪个字。'},
+ {needs:[['start',0],['truth',0],['act2',1]],hint:'先听完她的委屈，约好把话说开，再把伞偏向她。'},
+ {needs:[['ringplan',1],['act2',1]],hint:'把问题带回初遇的树下。钟声响起时，再像那一天一样伸出手。'}
+]
+function earnedPhoto(r,k=r.k){
+ return photoPaths[k].needs.every(([key,i])=>decisions(r,k,key)===i)
+}
+const photoKey=k=>k===0?'binding':'photo'
+const ordinaryEnds=[
+ ['信封里的小票',`
+旁相册摊在窗台上。雏田拿起那几张照片，最后却挑出了一张更小的东西。
+雏2你看，那个小男孩借给我们的三分钟。还没用完呢。
+旁她把硬纸票压进相片角贴。我们给今天另外洗了一张小小的街景照，夹在对面。两扇亮着灯的窗户中间，有两个模糊的人影。
+雏这张先替我们占个位置吧。下次见面，换我拿相机。
+旁她把一颗橘子糖放到我掌心。糖纸上，用蓝铅笔写好了下一次休假的日期。`],
+ ['铃声之外',`
+旁风把廊檐下的铃吹得转了半圈。庭院门口，一个小脑袋忽然探出来，问老师，明天还能不能再带一位同学来。
+雏7当然可以。对了，进门以前要记得把小凳子拿上！
+旁我伸手去拿相机的时候，孩子已经拉着她跑出了好远。我留在廊下，把没来得及收的茶碟一只只摞起来。
+雏今天就到这里吧。明天，要是你也有空，能不能再来帮我数一次？
+我好。这回，让你自己喊停。`],
+ ['最后六秒',`
+旁一只海鸥迎面扑进取景框，张开的翅膀像一块白布，严严实实盖住了夕阳。
+雏2原来它也在等这六秒钟呀。
+我还有时间。要不要再来一次？
+雏不了。刚才我回头，其实是想叫你也看看身后的海。
+旁我放下相机。最后一点阳光照着岸边一大一小的两排脚印。我们一路踩着自己的影子走回了车站。
+雏~今天的最后一班车，我们坐同一排吧。`],
+ ['留给明天的南瓜',`
+旁广播里传来收摊的通知。小朋友们推着空车来找最后一只篮子，车上放着一盆新翻过的土。
+雏5咦，原来你们真的打算种呀？
+旁她从口袋底下挑了一颗最大的种子。小朋友蹲成一圈，替它选了块能晒到太阳的地方。
+雏3来，你也帮我添一点土。
+旁我把相机收回包里。回去时，我们的指甲缝里都是泥。约好明年等第一颗南瓜长大，再回来量一量它的个头。`],
+ ['河面那一头',`
+旁最后一朵烟花在桥后升了起来。她望向人群，又看看我，把那句没说完的话轻轻咽了回去。
+雏我想……等安静一点，找个只有我们两个人的地方，再告诉你。
+我好。我会等到你想说的那一天。
+旁她指了指袖口探出来的红线。回程的人潮已经挤到河边，我们一人拉住一端，沿着亮起来的小摊往回走。
+雏7那，今年就拜托你送我到巷子口吧。今天我认得回家的路。`],
+ ['末班车的靠窗座位',`
+旁车灯从拐角亮起来。她收了伞，腾出一只手去找车票。我替她拎着包，最后一个踏上车门。
+雏这里有两个空位。你靠窗吧，我想把伞放在过道这边。
+旁玻璃上有层雾。她在上面画了一只钟，把两根指针拨到六点半。
+雏下次见面的时间。你记得吗？
+我记得。我要是迟了，就打到车站来。
+旁她点点头，在那只钟旁边又添了一个小小的对勾。车开了，水珠沿着玻璃慢慢滑下去。`],
+ ['借来的十秒钟',`
+旁花火已经把相机举了起来。雏田忽然转身，把妹妹也拉到了我们中间。
+雏2今天谁都不许躲在镜头后面。对，老师也来！
+旁有人急忙把相机放到椅背上，按下定时键。十秒刚到，画面里多出半只来不及收回去的胳膊。
+我这张怎么办，要重拍吗？
+雏!我喜欢这张。以后就算大家都老了，也能一眼认出这是谁的手。
+旁我们给新家的墙留了一张热热闹闹的全家福。`]
+]
+for(const [k,ep] of episodes.entries()){
+ const photo=ep.nodes[photoKey(k)]
+ photo.when=r=>earnedPhoto(r,k)
+ photo.skip='ordinary'
+ photo.special=true
+ const [title,script]=ordinaryEnds[k]
+ sceneVN(k,'ordinary',title,script,{end:true})
+}
+// 在合流后读取较早的选择，走不同的后续场景。分歧本身不再询问一次。
+function echoScenes(k,from,to,condition,yes,no){
+ const id='after'+from
+ connect(k,from,id)
+ sceneVN(k,id,yes[0],yes[1],to,{when:condition,skip:id+'Else'})
+ sceneVN(k,id+'Else',no[0],no[1],to)
+}
+echoScenes(0,'print','album',chose(0,'start',0),
+ ['袖袋里的红线',`
+雏你接住书签的时候，有没有发现红线松了？
+旁她把线头递过来。我按住纸边，她在另一头绕了个很小的结。
+雏3好了。等哪天要找我们今天写下的愿望，拉一下这里就可以翻到。`],
+ ['报纸的折角',`
+旁风把报纸的一角卷了起来。我顺着卷边折出小小的三角，帮她标记今天写下愿望的地方。
+雏2等我看见这个角，就知道是哪一天了。`])
+echoScenes(1,'promise','trust',chose(1,'plan',0),
+ ['第二个休止符',`
+旁孩子们在教室门口留了一幅粉笔画。那张歪歪扭扭的凳子旁，多了一张能让两个人并排坐下的长椅。
+雏2今天他们说，老师也有课间休息。你愿意陪我坐一会儿吗？`],
+ ['腰间的算术题',`
+旁走到门口，我的腰带上又响起了铃声。有人趁我不注意，把纸条系在了上面。
+雏5七乘八。今天要是答对了，他们就让你把这只铃带回家。`])
+echoScenes(2,'watch','tide',chose(2,'ice',1),
+ ['还有一个秘密',`
+雏1刚才你让我保守秘密。那我也想拜托你一件事。
+旁她偷偷把右手伸到我面前，只剩一根小指翘着。
+雏等一会儿要是我有点紧张，先别笑我，好吗？
+旁我伸出小指和她勾了一下。这一回，她没有马上把手收回去。`],
+ ['照片里少了一个人',`
+旁她把刚才那张蓝舌头的照片调出来，给我看刨冰摊玻璃上的倒影。
+雏2有没有看见我？好小，站在你肩膀旁边。
+我下次换我拍你。记得提醒我，站到能照见两个人的地方。`])
+echoScenes(3,'orange','letter',chose(3,'home',0),
+ ['同一扇窗',`
+旁她找了一片最宽的枫叶，沿着叶脉压出一条细细的折痕。
+雏窗户下面的桌布，要不要就用这种颜色？等吃饭的时候，光从这边照进来。
+旁她把叶子撑在我们眼前。透过一片浅浅的红，不远处真的有一间小屋。`],
+ ['倒下的橡子',`
+旁那个小橡子还在我手里。我把它立在树桩上，往后退了两步。
+雏5你想一个人待一会儿？
+旁我伸出指尖，把它轻轻推倒。她看懂了，小跑两步追上来。`])
+echoScenes(4,'river','sparks',chose(4,'wish',1),
+ ['借你的名字',`
+雏1之前我一直想试试，叫你的名字以后，加上一句什么。
+旁她从袖口取出写着我名字的木牌。拇指沿着字迹描了一遍，像是把后半句默写在掌心。
+雏!等会儿我叫你的时候，你记得回头。`],
+ ['红绳的活结',`
+旁我手腕上的绳结被汗水浸湿，绷得有些紧。她把红线松了半寸。
+雏好了。这样就算人很多，也不用怕弄丢了。
+旁她往来时的方向看了一眼，悄悄把自己的绳结也松开了一点。`])
+echoScenes(5,'act1_1','voices',chose(5,'start',0),
+ ['空白格子里的话',`
+旁她望着日历上那个刚画好的圆圈，在底下写了一行很小的字。
+雏今天你肯先听我把话说完，我才敢告诉你另一个日期。
+旁那天是她第一次独自带班的日子。她想请我去听课。`],
+ ['另一张日历',`
+旁她拿手机拍下日历。屏幕上的提醒设在约定的前一天。
+雏5我怕自己忙着收拾行李，忘记提前告诉你车次。这次我们两个都定个提醒吧。`])
+echoScenes(6,'secret','act1',chose(6,'ringplan',1),
+ ['藏在树后的照片',`
+旁最末一张纸后夹着花火拍的照片。树叶挡住了半边镜头，底下露出我跪下时沾满花瓣的膝盖。
+雏2她说那天躲得太紧张，快门按早了。今天我们再给她一次机会。`],
+ ['地板上的方格纸',`
+旁画册里夹着一张压出凹印的方格纸。我认出了钉子的位置，还有那一天她替我垫在膝盖下的折角。
+雏3回家以后，帮我把它裱起来，挂在桌子旁边，好不好？`])
+// 没有在烟花下告白，就不会在枫林提起那张告白照片。
+episodes[3].nodes.letter.when=r=>r.path.includes(4)&&earnedPhoto(r,4)
+
 const novelKey='sakura.novel.1'
 const endingNames=['依然是朋友','错过的花期','明年的樱花','往后的每一个春天']
 const pageId=r=>[r.k,r.key,r.i].join('.')
@@ -2364,6 +2501,7 @@ function validateNovel(d){
  return !!d&&typeof d.name==='string'&&d.name.length<=16&&int(d.round,1e6)&&
   ['looks','places','cgs'].every(k=>list(d[k],7,n=>int(n,6)))&&d.looks.includes(0)&&d.places.includes(0)&&
   list(d.poses,56,n=>int(n,56)&&n>0&&d.looks.includes(Math.floor((n-1)/8)))&&
+  (d.completed===undefined||list(d.completed,7,n=>int(n,6))&&new Set(d.completed).size===d.completed.length&&d.cgs.every(k=>d.completed.includes(k)))&&
   d.dates&&d.cgs.every(k=>int(d.dates[k],8640000000000000))&&list(d.endings,4,n=>int(n,3))&&list(d.read,3000,key)&&list(d.picked,500,key)&&
   (d.finished===undefined||list(d.finished,3,n=>int(n,d.round))&&new Set(d.finished).size===d.finished.length)&&
   (d.tokens===undefined||list(d.tokens,keepsakes.length,n=>int(n,keepsakes.length-1))&&new Set(d.tokens).size===d.tokens.length)&&
@@ -2378,6 +2516,8 @@ try{
 }catch{}
 // 早期版本用服装编号授予场景。保留已获得的地点，同时按实际经历补发。
 for(const k of collection.looks)collect('places',episodes[k].place)
+// 旧版每次通关都入册，可从已有照片恢复通关记录。
+collection.completed??=[...new Set(collection.cgs)]
 // 旧存档只有结局集合，按可证实的不同通关周目补记。重复读同一枚书签不叠加。
 collection.finished??=[...new Set([collection.auto,...collection.slots].filter(r=>r?.phase==='done').map(r=>r.round))].slice(0,3)
 if(!collection.finished.length&&collection.endings.length&&collection.round)collection.finished.push(collection.round)
@@ -2389,9 +2529,9 @@ const relationNames=['初识','熟悉','信任','心动','恋人','夫妻']
 function relationLevel(){
  if(collection.endings.includes(3))return 5
  if(collection.endings.includes(2))return 4
- if([2,4].some(library.hasCG))return 3
- if([1,3,5].some(library.hasCG))return 2
- return library.hasCG(0)?1:0
+ if([2,4].some(library.completed))return 3
+ if([1,3,5].some(library.completed))return 2
+ return library.completed(0)?1:0
 }
 function recordEnding(r,n){
  r.phase='done';r.ending=n;collect('endings',n)
@@ -2407,6 +2547,7 @@ function collect(field,value){
 }
 const clues=['在樱花树下相遇。','初遇之后，去红桥边赴约。','初遇后，选一起去看海。','入秋后，去枫林找小红帽。','夏夜赴约，去灯笼下等她。','秋末，去长廊听雨。','收齐前六张照片和恋爱结局，在物语中翻开终章。']
 const library={
+ completed:k=>collection.completed.includes(k),
  look:k=>collection.looks.includes(k),place:k=>collection.places.includes(k),
  pose:(k,id)=>collection.poses.includes(k*8+id),hasCG:k=>collection.cgs.includes(k),
  hint:(type,k,id)=>type==='pose'?episodes[k].hints[id]:clues[type==='place'?episodes.findIndex(e=>e.place===k):k]
@@ -2460,7 +2601,7 @@ const faces=[
  [[216,164,-4,.92],[300,165,4,.92],[257.5,226.5,0,.91]]
 ]
 const moods=['平静','浅笑','灿笑','害羞','脸红','惊讶','鼓脸','委屈','困倦','幸福','眨眼','期待','羞笑']
-let mood=0,blink=false,typing=0,reset,step=0,scene=0,last='',repeat=0,time=0,busy=false
+let mood=0,blink=false,typing=0,reset,step=0,last='',repeat=0,time=0,busy=false
 const log=[],previous={}
 const screen=hero.querySelector('canvas').getContext('2d')
 const buffer=document.createElement('canvas')
@@ -2734,11 +2875,22 @@ function lockedCard(grid,name,type,id,clue){
  card.append(title)
 }
 function branch(){
- if(busy)return
- const options=outings[state.place]
- const [q,...answers]=options[scene%options.length]
+ if(busy||dialog.open||main.hidden)return
+ const k=state.place,path=state.outingAnswers[k],index=path.length
+ const current=outingQuestion(k,path)
+ if(!current){
+  say(pick('finished'+k,[outingFarewell[k][Number(path.at(-1))],...descriptions[k]]),9)
+  return
+ }
+ const [q,...answers]=current
  say(q,3);finish();panel(q)
- answers.forEach(([label,t],i)=>button(label,()=>{scene=(scene+1)%options.length;step=intro.length;earn(4);say(t,i?2:9)}))
+ answers.forEach(([label,t],i)=>button(label,()=>{
+  if(k!==state.place||state.outingAnswers[k]!==path)return
+  state.outingAnswers[k]+=i;step=intro.length;earn(4);save()
+  const end=index+1===outings[k].length
+  say(t+(end?'　'+outingFarewell[k][i]:''),i?2:9)
+  if(end)hint('这段闲谈已结束，可在「更多」里重温。')
+ }))
  button('稍后再聊')
 }
 $('#talk').onclick=()=>{
@@ -2817,7 +2969,7 @@ $('#sound').onclick=()=>{
 }
 $('#more').onclick=()=>{
  if(busy)return
- panel('樱落时刻 · V4.7')
+ panel('樱落时刻 · V4.7.1')
  button('返回标题',goTitle)
  button('回忆手册',openAlbum)
  button('存档管理',openBackup)
@@ -2829,7 +2981,10 @@ $('#more').onclick=()=>{
  const input=dialog.querySelector('input');input.value=state.volume;input.oninput=()=>{state.volume=+input.value;state.muted=!state.volume;sound();save()}
  button('选择本地音乐',chooseMusic)
  if(location.protocol.startsWith('http'))dialog.insertAdjacentHTML('beforeend','<a href="'+(location.protocol==='https:'?'./offline.html':'/download')+'" download="樱落时分.html">保存离线版</a>')
- button('重温初遇',()=>{state.place=0;scene=0;dress(0);applyPlace();step=1;say(intro[0],5)})
+ if(state.outingAnswers[state.place])button('重温这里的闲谈',()=>{
+  state.outingAnswers[state.place]='';save();branch()
+ })
+ button('重温初遇',()=>{state.place=0;dress(0);applyPlace();step=1;say(intro[0],5)})
  button('返回')
 }
 
@@ -3043,6 +3198,34 @@ const outings=[
  ['这么多花，你最喜欢哪一种？',['白玫瑰','我也喜欢，留一朵压在相册里吧。'],['淡紫色的小花','嗯……那也是我挑的。']]
  ]
 ]
+// 每处闲谈只跑一遍，答案顺序同时记录进度和下一段的分支。换场景不重置。
+const outingAlternates=[
+ ['点心盒里只剩一块樱饼了。',['分成两半','这次你切，我闭上眼睛选。'],['留给晚来的花火','她一定会问，是谁猜到她还没吃饭的。']],
+ ['过了桥有条小路。你想往哪儿走？',['去看练习场','你来帮我数一数铃声吧。'],['到廊下乘凉','我去取两个坐垫来。']],
+ ['潮水快碰到写下的日期了。',['画一道堤坝','我来搬小石子。'],['给它拍张照','我把两双鞋摆到旁边。']],
+ ['粉色的烟花像一朵大花，要许个愿吗？',['愿大家都平安','那就让这朵花飘到远一点的地方去。'],['悄悄许一个','我也把我的藏好。']],
+ ['撑着伞要往哪边走？',['走石板路','水洼里能看见屋檐。'],['送你去站台','我也想再多走一站。']],
+ ['新书签的丝带选哪条？',['白色','像那天的薄霜。'],['红色','这样翻书的时候一眼就能看见。']],
+ ['数到第七朵以后，该谁接着数？',['换我来','我这次会好好看住那只麻雀的。'],['一起数','要是数出了两个答案，就再靠近一点。']]
+]
+const outingFarewell=[
+ ['那就把今天的日子记在书签上。','等到下个春天，一起回来看看吧。'],
+ ['今天这一路，有你陪着真好。','小声一点，听得见水声呢。'],
+ ['再看最后一眼海，我们就回去吧。','回程的车票我已经收好了。'],
+ ['一会儿沿着亮灯的路回去吧。','明年还想跟你一起来。'],
+ ['你看，云缝里有一点光了。','到家了记得告诉我一声。'],
+ ['不知不觉已经到傍晚了。','今天捡到的叶子我会留好。'],
+ ['这段路，我想慢慢走完。','明年的春天也交给我们两个吧。']
+]
+state.outingAnswers=outings.map((list,k)=>{
+ const value=state.outingAnswers?.[k]
+ return typeof value==='string'&&/^[01]*$/.test(value)&&value.length<=list.length?value:''
+})
+function outingQuestion(k,path){
+ if(path.length===1&&path==='1')return outingAlternates[k]
+ if(k===0&&path.length===2&&path.endsWith('1'))return ['明年再见面，用什么暗号呢？',['朝对方挥手','那我先举手，等你认出我。'],['学一声鸟叫','噗……那要小心，别跟麻雀约错了。']]
+ return outings[k][path.length]
+}
 const stages=['初识','熟悉','亲近','心动','羁绊'],limits=[0,100,300,600,1000]
 const tier=()=>limits.filter(n=>state.points>=n).length-1
 const patLines=['诶……是在摸我的头吗？','你又来帮我理头发啦。','其实……我很喜欢你这样。','可以再多停留一会儿吗？','只要是你，我就能安心地闭上眼睛。']
@@ -3109,7 +3292,7 @@ function choosePlace(){
   if(!ownsPlace(i))return lockedCard(grid,name,'place',i,clue)
   const b=button(name,()=>{
    if(!ownsPlace(i))return
-   state.place=i;scene=0;step=intro.length;save();applyPlace();say(descriptions[i][0],11)
+   state.place=i;step=intro.length;save();applyPlace();say(descriptions[i][0],11)
   },grid)
   b.style.backgroundImage='linear-gradient(transparent 35%,#231331ce),'+(i?'url("'+placeImages[i-1]+'")':originalSky)
   if(i===state.place)b.className='active'
@@ -3300,7 +3483,7 @@ let dailyFrame=0,dailyStarted=false
 function enterDaily(){
  restoreDailySelection()
  if(state.night){state.night=false;state.light=3}
- scene=0;step=state.place?intro.length:1
+ step=state.place||state.outingAnswers[0]?intro.length:1
  blink=false;flush=0
  cancelPress();fingers.clear();pinch=null
  screen.clearRect(0,0,512,1024);surface.clearRect(0,0,512,1024)
@@ -3770,7 +3953,7 @@ function reply(input){
  const to=prev==='invite'&&/^(好|好呀|好啊|走吧|去吧|一起去)$/.test(text)?suggestedPlace:['樱花林','庭院','海边','祭典','雨廊','枫林','教堂'].findIndex((place,i)=>text==='去'+place||text==='去'+places[i])
  if(to>=0){
   if(!ownsPlace(to))return next('walk','这段路还没走过。'+library.hint('place',to),5)
-  state.place=to;scene=0;step=intro.length;save();applyPlace()
+  state.place=to;step=intro.length;save();applyPlace()
   return next('walk',descriptions[to][0],2)
  }
  if(/散步|去哪|走走|出门|看风景/.test(text))return next('walk','好啊，想去哪里？我陪你。',11)
@@ -3900,7 +4083,8 @@ function openBackup(){
   requireValid(list(d.gifts,gifts.length,i=>integer(i,gifts.length-1))&&list(d.secrets,secrets.length,i=>integer(i,secrets.length-1)))
   if('draw' in d)requireValid(integer(d.draw,4))
   for(const key of ['day','rewardDay','drawDay'])if(key in d)requireValid(string(d[key],32))
-  const keys=['points','petals','look','place','visits','pats','muted','volume','zoom','light','gifts','secrets','draw','day','rewardDay','drawDay']
+  if('outingAnswers' in d)requireValid(Array.isArray(d.outingAnswers)&&d.outingAnswers.length===outings.length&&d.outingAnswers.every((v,i)=>string(v,outings[i].length)&&/^[01]*$/.test(v)))
+  const keys=['points','petals','look','place','visits','pats','muted','volume','zoom','light','gifts','secrets','draw','day','rewardDay','drawDay','outingAnswers']
   return Object.fromEntries(keys.filter(k=>k in d).map(k=>[k,d[k]]))
  }
  function checkChat({name,likes,notes,keep,history}){
@@ -4065,9 +4249,9 @@ function touchMemory(key){
 }
 function giftMemory(i){
  if(!relationLevel())return
- if(i===4&&library.hasCG(5))return '还是那条长廊。下次我来接你，把围巾带上。'
+ if(i===4&&library.completed(5))return '还是那条长廊。下次我来接你，把围巾带上。'
  if(i===7&&collection.endings.includes(2))return '我把它和那张写着「我喜欢你」的照片放在一起。'
- if(i===0&&library.hasCG(0))return '一人一半吧。这样两边的袖子还是一样重。'
+ if(i===0&&library.completed(0))return '一人一半吧。这样两边的袖子还是一样重。'
  if(i===5&&relationLevel()===5)return '婚礼的捧花已经压干了。这一枝放在它旁边，好吗？'
  if(i===2||i===5)return bondLines[relationLevel()][3]
 }
@@ -4169,7 +4353,7 @@ function storyTree(back){
    const count=collection.read.filter(id=>id.startsWith(k+'.')).length
    const current=run?.k===k
    const ready=library.look(k)||library.place(ep.place)||count||current
-   const b=vnButton((current?'◎ ':library.hasCG(k)?'✿ ':'◇ ')+(ready?ep.title:k===6?'隐藏终章':places[ep.place]),()=>{
+   const b=vnButton((current?'◎ ':library.completed(k)?'✿ ':'◇ ')+(ready?ep.title:k===6?'隐藏终章':places[ep.place]),()=>{
     if(ready)detail(k)
     else {sheet('未探索');put(paper,'p',clues[k]);vnButton('返回足迹',()=>storyTree(back))}
    },band,current?'primary':'')
@@ -4195,7 +4379,7 @@ function souvenirBook(){
     vnButton('返回纪念物',souvenirBook)
    })
   }
-  item(ep.token,ep.memory,library.hasCG(k),clues[k])
+  item(ep.token,ep.memory,library.hasCG(k),library.completed(k)?photoPaths[k].hint:clues[k])
   keepsakes.forEach(([chapter,,name,hint,line],i)=>{if(chapter===k)item(name,line,collection.tokens.includes(i),hint)})
  }
  vnButton('回到手册',openAlbum)
@@ -4256,8 +4440,8 @@ function storyMenu(){
  vnButton('读取书签',()=>bookmarks(false))
  vnButton('剧情树 · 四季足迹',()=>storyTree(storyMenu))
  put(paper,'p',cycleHint())
- if(collection.cgs.length)vnButton('重访已完成的篇章',revisit)
- put(paper,'p','每句话都会自动保存。新的选择能带回不同的姿态，已收集的回忆跨周目保留。')
+ if(collection.completed.length)vnButton('重访已完成的篇章',revisit)
+ put(paper,'p','有些选择要过一阵子才会看见结果。特别照片取决于这条路线上的选择，没拍到也可以继续。')
 }
 function naming(k){
  sheet(k===6?'再一次樱花盛开':'第七朵樱花')
@@ -4283,12 +4467,17 @@ function beginRoute(k){
 function revisit(){
  sheet('重访篇章')
  put(paper,'p','从选中章节开始新周目，替换自动存档。个人书签与收藏保留。')
- for(const k of collection.cgs)vnButton(episodes[k].title,()=>beginRoute(k))
+ for(const k of collection.completed)vnButton(episodes[k].title+(library.hasCG(k)?'　· 已入册':'　· 照片待发现'),()=>beginRoute(k))
  vnButton('返回',storyMenu)
 }
 function resumeVN(r){
  stopReading();paper.close();main.hidden=true;foyer.hidden=true;reader.hidden=false;reader.classList.remove('silent')
  runVN=normalizeRun(structuredClone(r));collection.name=r.name
+ // 旧版书签可能停在原本必到的照片页，未满足条件时接到普通收尾。
+ if(pageNode(runVN).special&&!earnedPhoto(runVN)){
+  runVN.key='ordinary'
+  runVN.i=runVN.phase?pageNode(runVN).lines.length-1:0
+ }
  paintVN()
 }
 function saveVN(){
@@ -4356,8 +4545,11 @@ function chooseVN(choice,index){
 }
 function showOptions(options){
  options.forEach((choice,i)=>{
-  const seen=collection.picked.includes(pickId(runVN,choice,i))
-  vnButton(choice[0]+(seen?'　✓':''),()=>chooseVN(choice,i),choices)
+  const button=vnButton(choice[0],()=>{
+   if(reader.hidden||paper.open||choices.children[i]!==button||button.disabled)return
+   for(const b of choices.children)b.disabled=true
+   chooseVN(choice,i)
+  },choices)
  })
 }
 function advanceVN(){
@@ -4372,7 +4564,11 @@ function advanceVN(){
  if(node.finish!==undefined){recordEnding(r,node.finish);paintVN();return}
  if(node.next)return moveTo(node.next)
  if(node.end){
-  if(collect('cgs',r.k))collection.dates[r.k]=Date.now()
+  collect('completed',r.k)
+  if(node.special&&earnedPhoto(r)&&collect('cgs',r.k)){
+   collection.dates[r.k]=Date.now()
+   notifyVN('特别照片入册　'+episodes[r.k].cg)
+  }
   if(r.k===6)return moveTo('morning')
   else r.phase='fork'
   paintVN()
@@ -4410,8 +4606,8 @@ function paintVN(){
  $('#sentence').textContent=line
  choices.replaceChildren()
  if(r.phase==='fork'){
-  $('#who').textContent='照片已入册 · '+ep.cg
-  $('#sentence').textContent='纪念物「'+ep.token+'」已收藏。'+([3,5].includes(r.k)?'冬天到来时，我终于拿起笔。':'翻开下一页，你想和她去哪里？')
+  $('#who').textContent=node.special?'照片已入册 · '+ep.cg:'篇终 · '+ep.title
+  $('#sentence').textContent=(node.special?'纪念物「'+ep.token+'」已收藏。':'')+([3,5].includes(r.k)?'冬天到来时，我终于拿起笔。':'翻开下一页，你想和她去哪里？')
   showOptions(routeChoices(r))
  }else if(r.phase==='done'){
   $('#who').textContent='终 · '+endingNames[r.ending]
@@ -4478,7 +4674,7 @@ function photoPage(k){
   put(paper,'p',new Date(collection.dates[k]).toLocaleDateString()+'　'+ep.token+'\n“'+ep.memory+'”')
   const link=put(paper,'a','保存照片');link.href=photos[k];link.download=ep.cg+'.webp'
   vnButton(collection.wall===k?'恢复原封面':'设为标题背景',()=>{collection.wall=collection.wall===k?-1:k;keepNovel();updateCover();photoPage(k)})
- }else put(paper,'p',clues[k]+' 读完本篇即可收藏照片。')
+ }else put(paper,'p',library.completed(k)?'本篇已读完。特别照片线索　'+photoPaths[k].hint:clues[k]+' 这张照片只在特定分支中出现。')
  if(library.look(k)){
   put(paper,'h3',outfits[k])
   for(let id=1;id<=8;id++)put(paper,'p',library.pose(k,id)?'✿　'+(id===8?signatures[k].name:kimono[id].name):'◇　'+ep.hints[id])
@@ -4487,9 +4683,9 @@ function photoPage(k){
 }
 $('#daily').onclick=dailyMode;$('#novel').onclick=storyMenu;$('#album').onclick=openAlbum;$('#transfer').onclick=openBackup
 $('#settings').onclick=()=>{
- sheet('樱落时分 · V4.7')
+ sheet('樱落时分 · V4.7.1')
  readingSpeed()
- put(paper,'p','在「樱之物语」中遇见服装、场景和动作，再到「樱落时刻」自由组合。选项旁的 ✓ 表示曾经选过。')
+ put(paper,'p','在「樱之物语」中遇见服装、场景和动作，再到「樱落时刻」自由组合。回溯或重玩可重新选择，在回忆手册查看特别照片线索。')
  put(paper,'p','旧版的好感度、聊天记忆和个人相册都会保留。换设备前请先导出存档。')
  updateSettings()
  vnButton('选择本地音乐',chooseMusic)
