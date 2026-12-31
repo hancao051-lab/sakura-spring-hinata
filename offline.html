@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="color-scheme" content="only light"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>樱落时分 · 日向雏田</title>
-<div id="loading" style="position:fixed;inset:0;z-index:99;display:grid;place-content:center;text-align:center;background:linear-gradient(155deg,#fff2f5,#e7dff9);color:#834767;font:22px serif;letter-spacing:.16em">❀　樱落时分<div style="font:14px sans-serif;margin:20px">正在打开故事…</div></div>
+<div id="loading" style="position:fixed;inset:0;z-index:99;display:grid;place-content:center;text-align:center;background:linear-gradient(155deg,#fff2f5,#e7dff9);color:#834767;font:22px serif;letter-spacing:.16em">❀　樱落时分<div style="font:14px sans-serif;margin:20px">V5.1.1　·　正在打开故事…</div></div>
 <meta name="sakura-release" content="standalone">
-<meta name="sakura-build" content="50100">
+<meta name="sakura-build" content="50101">
 <script>
 // 内置浏览器可能只保留 HTTP 缓存。先检查这台设备已启动过的版本，再显示标题。
 try{
@@ -253,6 +253,7 @@ dialog.saveTransfer{width:min(420px,92vw);max-height:88dvh;overscroll-behavior:c
 #choices button:hover{background:#a65479}
 #reader.silent :is(.folio,#choices,#line,.readTools),#reader.decision .arrow{display:none}
 #titleSound{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;z-index:2;background:#fff9f1e6;border:1px solid white;color:#643d60;box-shadow:0 3px 16px #33183722}
+#buildLabel{position:absolute;left:14px;top:max(16px,env(safe-area-inset-top));z-index:2;background:#fff9f1ee;color:#56344e;border:1px solid white;padding:0 14px;min-height:40px;border-radius:23px;font:600 14px system-ui;box-shadow:0 3px 16px #33183722}
 #titleSound,#storySound{width:42px;height:42px;flex:none;padding:0;border-radius:50%;font:22px Georgia}
 #storySound{margin-left:auto}
 #chapter{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -362,7 +363,7 @@ dialog .gestureList button{width:auto;min-width:4em;font-size:13px;margin:0;padd
   </nav>
   <div class="subnav"><button id="album">回忆手册</button><button id="transfer">存档管理</button><button id="settings">设置</button></div>
  </div>
- <div id="buildLabel" style="position:absolute;right:12px;bottom:max(6px,env(safe-area-inset-bottom));font:11px system-ui;color:#513d57;background:#fff9;padding:2px 7px;border-radius:10px">V5.1.0</div>
+ <button id="buildLabel" aria-label="查看版本和检查更新">V5.1.1</button>
 </div>
 <div id="reader" hidden>
  <div id="vista"></div>
@@ -3330,7 +3331,7 @@ document.addEventListener('click',e=>{if(main.classList.contains('clean')){e.sto
 document.onkeydown=e=>{if(e.key==='Escape')main.classList.remove('clean')}
 $('#more').onclick=()=>{
  if(busy)return
- panel('樱落时刻 · V5.1.0')
+ panel('樱落时刻 · V5.1.1')
  button('返回标题',goTitle)
  button('回忆手册',openAlbum)
  button('存档管理',openBackup)
@@ -5377,7 +5378,7 @@ function photoPage(k){
 }
 $('#daily').onclick=dailyMode;$('#novel').onclick=storyMenu;$('#album').onclick=openAlbum;$('#transfer').onclick=openBackup
 $('#settings').onclick=()=>{
- sheet('樱落时分 · V5.1.0')
+ sheet('樱落时分 · V5.1.1')
  readingSpeed();fontOptions()
  put(paper,'p','在「樱之物语」中遇见服装、场景和动作，再到「樱落时刻」自由组合。回溯或重玩可重新选择，在回忆手册查看特别照片线索。')
  put(paper,'p','旧版的好感度、聊天记忆和个人相册都会保留。换设备前请先导出存档。')
@@ -5487,6 +5488,11 @@ const soundtrack=(()=>{
     const res=await fetch(sourceFor(id),{signal:ctrl.signal})
     if(!res.ok)throw Error('sound')
     data=await ctx.decodeAudioData(await res.arrayBuffer())
+   }catch(error){
+    if(id!=='bloom'||openingTrack===soundFiles.bloom)throw error
+    const backup=await fetch(soundFiles.bloom,{signal:AbortSignal.timeout(18000)})
+    if(!backup.ok)throw error
+    data=await ctx.decodeAudioData(await backup.arrayBuffer())
    }finally{clearTimeout(timer)}
    if(cache.size>8)for(const key of cache.keys()){
     if(cache.size<=8)break
@@ -5700,6 +5706,7 @@ function titleAvailable(message){
   (message?message.isConnected&&paper.open:!paper.open)
 }
 async function checkRelease(message){
+ if(!navigator.onLine){if(message)message.textContent='当前离线，联网后会自动检查。';return}
  if(leaving||checkingRelease){
   if(message)message.textContent='正在检查版本，请稍候。'
   return
@@ -5756,7 +5763,9 @@ async function checkRelease(message){
   if(retries<3)laterCheck([2500,7000,20000][retries++])
  }finally{clearTimeout(timer);checkingRelease=false}
 }
+$('#buildLabel').onclick=()=>$('#settings').click()
 function updateSettings(){
+ put(paper,'p','当前版本 V5.1.1'+(/MicroMessenger/i.test(navigator.userAgent)?' · 微信内置浏览器':''))
  if(!onlinePage){
   put(paper,'p','当前为单文件离线版，图片已内置。')
   return
@@ -5804,7 +5813,7 @@ if(onlinePage){
   const recoveryWorker='./sw.js?engine=504'
   const freshInstall=direct||sw.controller?.scriptURL.endsWith('?engine=504')
   sw.register(freshInstall?recoveryWorker:'./sw.js?engine=501',{updateViaCache:'none'}).then(reg=>{
-   if(reg.active&&!reg.installing)reg.update().catch(()=>{})
+   // register 已在检查同一地址的脚本，避免重复下载。
    return sw.ready
   }).then(prepareOffline)
    .catch(()=>updateOfflineStatus('离线缓存暂不可用，可保存单文件离线版。'))
@@ -5819,14 +5828,15 @@ if(onlinePage){
  })
  window.addEventListener('pageshow',e=>{
   leaving=false
-  if(e.persisted||!sw?.controller)checkRelease()
-  else laterCheck(1800)
+  if(e.persisted)laterCheck(250)
+  else if(sw)laterCheck(1800)
  })
+ if(!sw&&navigator.onLine)checkRelease()
  new MutationObserver(()=>{
   if(pendingRelease&&titleAvailable())laterCheck(100)
  }).observe(foyer,{attributes:true,attributeFilter:['hidden']})
  document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&!foyer.hidden)checkRelease()
+  if(!document.hidden&&!foyer.hidden)laterCheck(250)
  })
 }
 
